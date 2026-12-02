@@ -343,11 +343,13 @@ export function useGeminiTTS(systemInstruction) {
             ws.current.onopen = () => {
                 const setupMessage = {
                     setup: {
-                        model: "models/gemini-3.8-live",
+                        model: "models/gemini-4-live",
                         generationConfig: { 
                             responseModalities: ["AUDIO"], 
-                            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Leda" } } } 
+                            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Leda" } } },
+                            thinkingConfig: { thinkingLevel: "MINIMAL" }
                         },
+                        outputAudioTranscription: {},
                         systemInstruction: { parts: [{ text: systemInstruction }] }
                     }
                 };
