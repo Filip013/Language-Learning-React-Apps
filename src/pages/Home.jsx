@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Settings, ChevronDown, Database, Globe, LogOut, Wrench, Gamepad2, History, XCircle, Trash2, DownloadCloud } from 'lucide-react';
 import firebase, { auth, db } from '../firebase';
 import { isTauri, invoke } from '@tauri-apps/api/core';
 import ThemeToggle from '../components/common/ThemeToggle';
+import { courseConfigs } from '../config/courseConfigs';
 
 const ALL_COURSES = [
     { id: "ancient_greek", name: "Ancient Greek", url: "/ancient-greek", color: "hover:border-amber-600", flag: "📜" },
@@ -25,6 +26,73 @@ const ALL_COURSES = [
 ];
 
 const PINNED_ORDER = ["hungarian", "lingocraft", "mandarin"];
+
+// Upcoming focus order; Other Languages renders remaining courses in reverse-cycle order
+// (most recently completed top-left -> next up for focus bottom-right).
+const ROTATION_ORDER = [
+    "japanese",
+    "latin",
+    "ancient_greek",
+    "norwegian",
+    "dutch",
+    "german",
+    "french",
+    "italian",
+    "spanish",
+    "portuguese",
+    "romanian",
+    "russian",
+    "greek"
+];
+
+const LESSONS_PER_ROTATION = 5;
+const ROTATION_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+
+function computeCourseRotation(storedRotation, logs, now = Date.now()) {
+    const fallbackFocus = ROTATION_ORDER[0];
+    let focusId = ROTATION_ORDER.includes(storedRotation?.focusId) ? storedRotation.focusId : fallbackFocus;
+    let sinceTimestamp = typeof storedRotation?.sinceTimestamp === 'number' ? storedRotation.sinceTimestamp : 0;
+    const windowStart = now - ROTATION_WINDOW_MS;
+
+    let currentNetCount = 0;
+    let steps = 0;
+
+    while (steps < ROTATION_ORDER.length) {
+        const focusAppId = courseConfigs[focusId]?.dbAppId;
+        const effectiveStart = Math.max(sinceTimestamp, windowStart);
+
+        let net = 0;
+        let rotatedAt = null;
+
+        for (const log of logs) {
+            if (!log || log.appId !== focusAppId) continue;
+            const ts = typeof log.timestamp === 'number' ? log.timestamp : 0;
+            if (ts < effectiveStart) continue;
+
+            if (log.action === 'import') {
+                net += 1;
+                if (net >= LESSONS_PER_ROTATION) {
+                    rotatedAt = ts;
+                    break;
+                }
+            } else if (log.action === 'delete') {
+                net = Math.max(0, net - 1);
+            }
+        }
+
+        if (rotatedAt !== null) {
+            const nextIdx = (ROTATION_ORDER.indexOf(focusId) + 1) % ROTATION_ORDER.length;
+            focusId = ROTATION_ORDER[nextIdx];
+            sinceTimestamp = rotatedAt;
+            steps += 1;
+        } else {
+            currentNetCount = net;
+            break;
+        }
+    }
+
+    return { focusId, sinceTimestamp, currentNetCount };
+}
 
 const ApiKeyManager = ({ title, description, storageKey, user }) => {
     const [savedKey, setSavedKey] = useState(localStorage.getItem(storageKey) || '');
@@ -77,7 +145,10 @@ const ApiKeyManager = ({ title, description, storageKey, user }) => {
 export default function Home() {
     const [user, setUser] = useState(auth.currentUser);
     const [activePanel, setActivePanel] = useState(null); // null | 'tools' | 'settings'
-    const [recentActivity, setRecentActivity] = useState({});
+    const [storedRotation, setStoredRotation] = useState(null);
+    const [userDocLoaded, setUserDocLoaded] = useState(false);
+    const [recentLogs, setRecentLogs] = useState([]);
+    const [logsLoaded, setLogsLoaded] = useState(false);
     const [isLogModalOpen, setIsLogModalOpen] = useState(false);
     const [activityLogs, setActivityLogs] = useState([]);
     const [deletingLogId, setDeletingLogId] = useState(null);
@@ -104,11 +175,33 @@ export default function Home() {
     }, []);
 
     useEffect(() => {
-        if (!user) return;
-        const unsub = db.collection('lingo-hub').doc('hub').collection('users').doc(user.uid).onSnapshot(snap => {
-            if (snap.exists) setRecentActivity(snap.data().recentAccess || {});
+        if (!user) {
+            setStoredRotation(null);
+            setUserDocLoaded(false);
+            setRecentLogs([]);
+            setLogsLoaded(false);
+            return;
+        }
+
+        const userRef = db.collection('lingo-hub').doc('hub').collection('users').doc(user.uid);
+        const unsubUser = userRef.onSnapshot(snap => {
+            setStoredRotation(snap.exists ? (snap.data().courseRotation || null) : null);
+            setUserDocLoaded(true);
         });
-        return () => unsub();
+
+        const windowStart = Date.now() - ROTATION_WINDOW_MS;
+        const unsubLogs = userRef.collection('logs')
+            .where('timestamp', '>=', windowStart)
+            .orderBy('timestamp', 'asc')
+            .onSnapshot(snap => {
+                setRecentLogs(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+                setLogsLoaded(true);
+            });
+
+        return () => {
+            unsubUser();
+            unsubLogs();
+        };
     }, [user]);
 
 
@@ -191,31 +284,40 @@ export default function Home() {
         }
     };
 
-    const handleCourseClick = async (e, course) => {
+    const handleCourseClick = (e, course) => {
         e.preventDefault();
-        if (user) await db.collection('lingo-hub').doc('hub').collection('users').doc(user.uid).set({ recentAccess: { ...recentActivity, [course.id]: Date.now() } }, { merge: true });
         navigate(course.url);
     };
 
-    const nonBaseCourses = ALL_COURSES.filter(c => !PINNED_ORDER.includes(c.id));
-    let fourthPinnedId = 'spanish';
-    let highestNonBaseTime = -1;
-    nonBaseCourses.forEach(c => {
-        const t = recentActivity[c.id] || 0;
-        if (t > highestNonBaseTime) {
-            highestNonBaseTime = t;
-            fourthPinnedId = c.id;
-        }
-    });
+    const rotationState = useMemo(
+        () => computeCourseRotation(storedRotation, recentLogs),
+        [storedRotation, recentLogs]
+    );
 
-    const activePinnedIds = [...PINNED_ORDER, fourthPinnedId];
+    useEffect(() => {
+        if (!user || !userDocLoaded || !logsLoaded) return;
+        const needsInit = !storedRotation;
+        const changed = storedRotation?.focusId !== rotationState.focusId || storedRotation?.sinceTimestamp !== rotationState.sinceTimestamp;
+        if (needsInit || changed) {
+            db.collection('lingo-hub').doc('hub').collection('users').doc(user.uid).set({
+                courseRotation: {
+                    focusId: rotationState.focusId,
+                    sinceTimestamp: rotationState.sinceTimestamp
+                }
+            }, { merge: true }).catch(err => console.error("Failed to save courseRotation", err));
+        }
+    }, [user, userDocLoaded, logsLoaded, storedRotation, rotationState.focusId, rotationState.sinceTimestamp]);
+
+    const focusIdx = ROTATION_ORDER.indexOf(rotationState.focusId);
+    const activePinnedIds = [...PINNED_ORDER, rotationState.focusId];
     const pinnedCourses = activePinnedIds.map(id => ALL_COURSES.find(c => c.id === id)).filter(Boolean);
-    const dynamicCourses = ALL_COURSES
-        .filter(c => !activePinnedIds.includes(c.id))
-        .sort((a, b) => (recentActivity[b.id] || 0) - (recentActivity[a.id] || 0));
-    
-    let mostRecentCourseId = null;
-    Object.entries(recentActivity).reduce((max, [id, time]) => { if (time > max) { mostRecentCourseId = id; return time; } return max; }, 0);
+
+    const otherCourses = [];
+    for (let offset = 1; offset < ROTATION_ORDER.length; offset++) {
+        const idx = (focusIdx - offset + ROTATION_ORDER.length) % ROTATION_ORDER.length;
+        const course = ALL_COURSES.find(c => c.id === ROTATION_ORDER[idx]);
+        if (course) otherCourses.push(course);
+    }
 
     const CourseCard = ({ course }) => (
         <a href={course.url} onClick={e => handleCourseClick(e, course)} className={`group flex items-center justify-between bg-white dark:bg-zinc-900 p-3 sm:p-4 rounded-xl sm:rounded-2xl shadow-sm hover:shadow-md transition-all border border-stone-200 dark:border-zinc-800 ${course.color} active:scale-[0.98]`}>
@@ -226,8 +328,10 @@ export default function Home() {
                 <h2 className="text-base sm:text-lg font-bold text-stone-800 dark:text-zinc-100">{course.name}</h2>
             </div>
             <div className="flex items-center gap-2 sm:gap-3">
-                {course.id === mostRecentCourseId && (
-                    <span className="bg-stone-100 dark:bg-zinc-800 text-[9px] font-black uppercase tracking-widest text-stone-500 dark:text-zinc-400 px-2 py-1 rounded-md hidden sm:block">Recent</span>
+                {course.id === rotationState.focusId && (
+                    <span className="bg-stone-100 dark:bg-zinc-800 text-[9px] font-black uppercase tracking-widest text-stone-500 dark:text-zinc-400 px-2 py-1 rounded-md hidden sm:block">
+                        Focus {rotationState.currentNetCount}/{LESSONS_PER_ROTATION}
+                    </span>
                 )}
                 <span className="text-stone-300 dark:text-zinc-600 font-bold group-hover:translate-x-1 group-hover:text-stone-500 dark:group-hover:text-zinc-400 transition-all">&rarr;</span>
             </div>
@@ -467,7 +571,7 @@ export default function Home() {
                 
                 <h3 className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-stone-400 dark:text-zinc-500 mb-3 sm:mb-4 ml-1 sm:ml-2 mt-2 sm:mt-4">Other Languages</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pb-8 sm:pb-12">
-                    {dynamicCourses.map(c => <CourseCard key={c.id} course={c} />)}
+                    {otherCourses.map(c => <CourseCard key={c.id} course={c} />)}
                 </div>
             </main>
             {renderActivityLogModal()}
