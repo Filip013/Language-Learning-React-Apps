@@ -330,7 +330,7 @@ export default function Home() {
             <div className="flex items-center gap-2 sm:gap-3">
                 {course.id === rotationState.focusId && (
                     <span className="bg-stone-100 dark:bg-zinc-800 text-[9px] font-black uppercase tracking-widest text-stone-500 dark:text-zinc-400 px-2 py-1 rounded-md hidden sm:block">
-                        Focus {rotationState.currentNetCount}/{LESSONS_PER_ROTATION}
+                        Focus {Math.min(rotationState.currentNetCount + 1, LESSONS_PER_ROTATION)}/{LESSONS_PER_ROTATION}
                     </span>
                 )}
                 <span className="text-stone-300 dark:text-zinc-600 font-bold group-hover:translate-x-1 group-hover:text-stone-500 dark:group-hover:text-zinc-400 transition-all">&rarr;</span>
@@ -545,8 +545,8 @@ export default function Home() {
                 {activePanel === 'settings' && (
                     <div className="bg-stone-100/50 dark:bg-zinc-900/50 p-4 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-stone-200 dark:border-zinc-800 mb-6 sm:mb-12 animate-in slide-in-from-top-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 mb-6 sm:mb-8">
-                            <ApiKeyManager user={user} title="Free Gemini Key" description="Powers AI Translate (Flash Lite)." storageKey="geminiApiKey" />
-                            <ApiKeyManager user={user} title="Paid Gemini Key" description="Powers TTS voice (Live 1), LingoCraft (Hydrogen), and course lesson generation (Neon)." storageKey="geminiPaidApiKey" />
+                            <ApiKeyManager user={user} title="Free Gemini Key" description="Powers TTS voice (4 Live) and AI Translate (Flash Lite)." storageKey="geminiApiKey" />
+                            <ApiKeyManager user={user} title="Paid Gemini Key" description="Powers LingoCraft (Hydrogen) and course lesson generation (Neon)." storageKey="geminiPaidApiKey" />
                         </div>
                         
                         <div className="border-t border-stone-200 dark:border-zinc-800 pt-6 sm:pt-8">
