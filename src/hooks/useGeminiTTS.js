@@ -93,7 +93,7 @@ export function useGeminiTTS(systemInstruction) {
             actualOnComplete = null;
         }
 
-        const myKey = localStorage.getItem('geminiApiKey') || localStorage.getItem('geminiPaidApiKey');
+        const myKey = localStorage.getItem('geminiPaidApiKey') || localStorage.getItem('geminiApiKey');
         if (!myKey) {
             alert("API key not found. Please set your Gemini API Key in the Hub settings.");
             if (actualOnError) actualOnError();

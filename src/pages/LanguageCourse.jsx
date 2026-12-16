@@ -328,9 +328,9 @@ export default function LanguageCourse({ config }) {
       };
 
       const res = await fetchGeminiContent({
-          model: 'gemini-4-hydrogen',
+          model: 'gemini-4-neon',
           payload,
-          keyPreference: 'free'
+          keyPreference: 'paid'
       });
 
       if (!res.ok) {

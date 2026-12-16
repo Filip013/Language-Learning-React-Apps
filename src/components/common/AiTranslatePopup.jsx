@@ -97,7 +97,7 @@ export default function AiTranslatePopup({ isDarkMode, config = {}, handleSpeak 
               contents: [{ parts: [{ text: prompt }] }],
               generationConfig: { responseMimeType: "application/json" }
           },
-          keyPreference: 'paid'
+          keyPreference: 'free'
       });
 
       if (!res.ok) throw new Error("Translation failed.");
