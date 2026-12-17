@@ -93,7 +93,7 @@ export function useGeminiTTS(systemInstruction) {
             actualOnComplete = null;
         }
 
-        const myKey = localStorage.getItem('geminiApiKey') || localStorage.getItem('geminiPaidApiKey');
+        const myKey = localStorage.getItem('geminiPaidApiKey') || localStorage.getItem('geminiApiKey');
         if (!myKey) {
             alert("API key not found. Please set your Gemini API Key in the Hub settings.");
             if (actualOnError) actualOnError();
@@ -343,11 +343,11 @@ export function useGeminiTTS(systemInstruction) {
             ws.current.onopen = () => {
                 const setupMessage = {
                     setup: {
-                        model: "models/gemini-4-live",
+                        model: "models/gemini-live-1",
                         generationConfig: { 
                             responseModalities: ["AUDIO"], 
                             speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Leda" } } },
-                            thinkingConfig: { thinkingLevel: "MINIMAL" }
+                            thinkingConfig: { thinkingLevel: "LOW" }
                         },
                         outputAudioTranscription: {},
                         systemInstruction: { parts: [{ text: systemInstruction }] }
