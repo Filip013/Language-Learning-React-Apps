@@ -298,3 +298,11 @@ CRITICAL RULES:
 
     return prompt;
 };
+
+export const getTtsOptions = (langName) => {
+    const name = String(langName || '').trim();
+    if (name === 'Latin' || name === 'Ancient Greek') {
+        return { voiceName: 'Digital Assistant 8', languageCode: 'it-IT' };
+    }
+    return {};
+};

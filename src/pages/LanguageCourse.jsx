@@ -351,7 +351,10 @@ export default function LanguageCourse({ config }) {
     }
   };
 
-  const { handleSpeak, stopSpeak } = useGeminiTTS(activeConfig.ttsSystemInstruction);
+  const { handleSpeak, stopSpeak } = useGeminiTTS(activeConfig.ttsSystemInstruction, {
+    voiceName: activeConfig.ttsVoiceName,
+    languageCode: activeConfig.ttsLanguageCode
+  });
 
   useEffect(() => { const unsub = auth.onAuthStateChanged(setUser); return () => unsub(); }, []);
   

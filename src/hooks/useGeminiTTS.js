@@ -3,7 +3,8 @@ import { useRef, useCallback } from 'react';
 
 const MAX_RETRIES = 4; // Initial try + 2 retries = 3 attempts total
 
-export function useGeminiTTS(systemInstruction) {
+export function useGeminiTTS(systemInstruction, ttsOptions = {}) {
+    const { voiceName = 'Leda', languageCode = null } = ttsOptions || {};
     const ws = useRef(null);
     const audioContext = useRef(null);
     const nextAudioTime = useRef(0);
@@ -341,12 +342,16 @@ export function useGeminiTTS(systemInstruction) {
         const connectWebSocket = () => {
             ws.current = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${myKey.trim()}`);
             ws.current.onopen = () => {
+                const speechConfig = {
+                    voiceConfig: { prebuiltVoiceConfig: { voiceName } },
+                    ...(languageCode ? { languageCode } : {})
+                };
                 const setupMessage = {
                     setup: {
                         model: "models/gemini-live-1",
                         generationConfig: { 
                             responseModalities: ["AUDIO"], 
-                            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Leda" } } },
+                            speechConfig,
                             thinkingConfig: { thinkingLevel: "LOW" }
                         },
                         outputAudioTranscription: {},
@@ -364,7 +369,7 @@ export function useGeminiTTS(systemInstruction) {
             setupMessageHandlers();
             sendNextText();
         }
-    }, [playPCMChunk, stopSpeak, systemInstruction]);
+    }, [playPCMChunk, stopSpeak, systemInstruction, voiceName, languageCode]);
 
     return { handleSpeak, stopSpeak };
 }

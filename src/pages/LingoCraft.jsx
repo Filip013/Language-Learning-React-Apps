@@ -11,7 +11,7 @@ import { auth, db } from '../firebase';
 import { useGeminiTTS } from '../hooks/useGeminiTTS';
 import { 
   LANGUAGES, LEVELS, getFontStyles, fetchGeminiContentStream, 
-  parsePartialJson, getSystemInstruction, getTtsSystemInstruction 
+  parsePartialJson, getSystemInstruction, getTtsSystemInstruction, getTtsOptions 
 } from '../config/languages';
 import AiTranslatePopup from '../components/common/AiTranslatePopup';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -78,7 +78,7 @@ export default function LingoCraft() {
     // Use centralized TTS Hook
     const currentTtsLanguage = (result?.targetLanguage ? getLangObj(result.targetLanguage)?.name : '') || selectedLanguage;
     const ttsSystemInstruction = getTtsSystemInstruction(currentTtsLanguage);
-    const { handleSpeak, stopSpeak } = useGeminiTTS(ttsSystemInstruction);
+    const { handleSpeak, stopSpeak } = useGeminiTTS(ttsSystemInstruction, getTtsOptions(currentTtsLanguage));
 
     // Global Theme Initialization
     useEffect(() => {
