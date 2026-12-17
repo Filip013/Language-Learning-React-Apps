@@ -304,5 +304,9 @@ export const getTtsOptions = (langName) => {
     if (name === 'Latin' || name === 'Ancient Greek') {
         return { voiceName: 'Digital Assistant 8', languageCode: 'it-IT' };
     }
+    const found = LANGUAGES.find(l => l.name === name);
+    if (found?.code && found.code.includes('-')) {
+        return { languageCode: found.code };
+    }
     return {};
 };

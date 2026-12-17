@@ -294,9 +294,9 @@ export default function LingoCraft() {
     };
 
     const getTTSText = (item, langName) => {
-        if (langName === 'English') return [item.original];
+        if (langName === 'English') return [{ text: item.original, languageCode: 'en-US' }];
         const targetScript = (langName === 'Ancient Greek' && item.transcription) ? item.transcription : item.original;
-        return [targetScript, getTranslation(item), targetScript];
+        return [targetScript, { text: getTranslation(item), languageCode: 'en-US' }, targetScript];
     };
 
     const activeLangName = result?.targetLanguage ? getLangObj(result.targetLanguage).name : (result ? '' : selectedLanguage);

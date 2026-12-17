@@ -67,7 +67,8 @@ export default function ReadingTab({ isActive, isDarkMode, activeEpisode, handle
   const playAudio = useCallback((id, text) => {
     if (playingId === id) { stopSpeak(); setPlayingId(null); return; }
     setPlayingId(id);
-    handleSpeak(text, () => setPlayingId(null), () => setPlayingId(null));
+    const payload = id === 'eng' ? { text, languageCode: 'en-US' } : text;
+    handleSpeak(payload, () => setPlayingId(null), () => setPlayingId(null));
   }, [playingId, stopSpeak, handleSpeak]);
 
   const handleNext = useCallback(() => {

@@ -83,7 +83,7 @@ export default function DrillTab({ isActive, isDarkMode, activeEpisode, progress
       ? ex[config.transliterationKey]
       : ex[config.primaryTextKey];
 
-    handleSpeak([targetText, ex.english, targetText], () => { 
+    handleSpeak([targetText, { text: ex.english, languageCode: 'en-US' }, targetText], () => { 
       setPlayingId(null); 
       if (!listened) updateFirebase({ listenedDrills: [...listenedIds, id] }); 
     }, () => setPlayingId(null));

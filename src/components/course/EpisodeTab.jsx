@@ -73,7 +73,8 @@ export default function EpisodeTab({ isActive, isDarkMode, activeEpisode, progre
   const playAudio = useCallback((id, text) => {
     if (playingId === id) { stopSpeak(); setPlayingId(null); return; }
     setPlayingId(id);
-    handleSpeak(text, () => setPlayingId(null), () => setPlayingId(null));
+    const payload = id === 'english' ? { text, languageCode: 'en-US' } : text;
+    handleSpeak(payload, () => setPlayingId(null), () => setPlayingId(null));
   }, [playingId, stopSpeak, handleSpeak]);
 
   const handleNext = useCallback(() => {

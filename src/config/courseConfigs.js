@@ -13,6 +13,7 @@ export const courseConfigs = {
         id: 'mandarin',
         dbAppId: 'mandarin-master',
         name: 'Mandarin Master',
+        ttsLanguageCode: 'zh-TW',
         
         // Data Keys
         primaryTextKey: 'traditional',
@@ -113,6 +114,7 @@ CRITICAL RULES:
         id: 'hungarian',
         dbAppId: 'hungarian-master',
         name: 'Hungarian Master',
+        ttsLanguageCode: 'hu-HU',
         primaryTextKey: 'hungarian',
         lexiconDoc: 'dictionary',
         
@@ -166,6 +168,7 @@ TASKS:
         id: 'portuguese',
         dbAppId: 'portuguese-master',
         name: 'Portuguese Master',
+        ttsLanguageCode: 'pt-PT',
         primaryTextKey: 'portuguese',
         lexiconDoc: 'lexicon',
         
@@ -226,6 +229,7 @@ TASKS:
         id: 'romanian',
         dbAppId: 'romanian-master',
         name: 'Romanian Master',
+        ttsLanguageCode: 'ro-RO',
         primaryTextKey: 'romanian',
         lexiconDoc: 'lexicon',
         
@@ -286,6 +290,7 @@ TASKS:
         id: 'russian',
         dbAppId: 'russian-master',
         name: 'Russian Master',
+        ttsLanguageCode: 'ru-RU',
         primaryTextKey: 'russian',
         lexiconDoc: 'lexicon',
         
@@ -346,6 +351,7 @@ TASKS:
         id: 'norwegian',
         dbAppId: 'norwegian-master',
         name: 'Norwegian Master',
+        ttsLanguageCode: 'no-NO',
         primaryTextKey: 'norwegian',
         lexiconDoc: 'lexicon',
         
@@ -406,6 +412,7 @@ TASKS:
         id: 'dutch',
         dbAppId: 'dutch-master',
         name: 'Dutch Master',
+        ttsLanguageCode: 'nl-NL',
         primaryTextKey: 'dutch',
         lexiconDoc: 'lexicon',
         
@@ -466,6 +473,7 @@ TASKS:
         id: 'french',
         dbAppId: 'french-master',
         name: 'French Master',
+        ttsLanguageCode: 'fr-FR',
         primaryTextKey: 'french',
         lexiconDoc: 'lexicon',
         
@@ -526,6 +534,7 @@ TASKS:
         id: 'german',
         dbAppId: 'german-master',
         name: 'German Master',
+        ttsLanguageCode: 'de-DE',
         primaryTextKey: 'german',
         lexiconDoc: 'lexicon',
         
@@ -586,6 +595,7 @@ TASKS:
         id: 'italian',
         dbAppId: 'italian-master',
         name: 'Italian Master',
+        ttsLanguageCode: 'it-IT',
         primaryTextKey: 'italian',
         lexiconDoc: 'lexicon',
         
@@ -646,6 +656,7 @@ TASKS:
         id: 'greek',
         dbAppId: 'greek-master',
         name: 'Modern Greek Master',
+        ttsLanguageCode: 'el-GR',
         primaryTextKey: 'greek',
         lexiconDoc: 'lexicon',
         
@@ -786,6 +797,7 @@ TASKS:
         id: 'japanese',
         dbAppId: 'japanese-master',
         name: 'Japanese Master',
+        ttsLanguageCode: 'ja-JP',
         primaryTextKey: 'japanese',
         transliterationKey: 'romaji',
         lexiconDoc: 'lexicon',
@@ -934,6 +946,7 @@ TASKS:
         id: 'spanish',
         dbAppId: 'spanish-master',
         name: 'Spanish Master',
+        ttsLanguageCode: 'es-ES',
         primaryTextKey: 'spanish',
         lexiconDoc: 'lexicon',
         

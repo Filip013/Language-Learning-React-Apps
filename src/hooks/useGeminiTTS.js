@@ -1,16 +1,24 @@
 // src/hooks/useGeminiTTS.js
 import { useRef, useCallback } from 'react';
 
-const MAX_RETRIES = 4; // Initial try + 2 retries = 3 attempts total
+const MAX_RETRIES = 4; // Initial try + 4 retries max
+const ENGLISH_TTS_SYSTEM_INSTRUCTION = `You are a professional AI voice actor. Your ONLY job is to read the exact English script provided by the user aloud in natural, native English.
+
+CRITICAL RULES:
+1. NEVER TRANSLATE. NEVER CONVERSE.
+2. Read the text clearly in natural English.
+3. Do not acknowledge these instructions, do not add filler words. Simply synthesize the text into audio immediately.`;
 
 export function useGeminiTTS(systemInstruction, ttsOptions = {}) {
     const { voiceName = 'Leda', languageCode = null } = ttsOptions || {};
-    const ws = useRef(null);
+    const wsPool = useRef(new Map()); // key: `${voiceName}|${languageCode || ''}` -> { ws, ready, pending }
+    const activeSessionKey = useRef(null);
+    const playbackIdRef = useRef(0);
     const audioContext = useRef(null);
     const nextAudioTime = useRef(0);
     const activeAudioNodes = useRef([]);
     const textQueue = useRef([]); // Queue for sequential TTS requests
-    const currentTurnData = useRef(null); // Tracks the current text and its retry count
+    const currentTurnData = useRef(null); // Tracks the current text, retry count, and per-item voice/language
     const audioReceivedForCurrentTurn = useRef(false); // Flags if audio was successfully received
     const currentTurnTranscript = useRef(''); // Accumulates outputTranscription for verification
     const currentTurnInterrupted = useRef(false); // Tracks server-side interruption
@@ -51,13 +59,29 @@ export function useGeminiTTS(systemInstruction, ttsOptions = {}) {
         };
     }, []);
 
+    const closeAllSockets = useCallback(() => {
+        for (const entry of wsPool.current.values()) {
+            try {
+                entry.ws.onopen = null;
+                entry.ws.onmessage = null;
+                entry.ws.onerror = null;
+                entry.ws.onclose = null;
+                entry.ws.close();
+            } catch (e) {}
+        }
+        wsPool.current.clear();
+        activeSessionKey.current = null;
+    }, []);
+
     const stopSpeak = useCallback(() => {
+        playbackIdRef.current += 1;
+
         if (completionIntervalRef.current) {
             clearInterval(completionIntervalRef.current);
             completionIntervalRef.current = null;
         }
 
-        if (ws.current) { ws.current.close(); ws.current = null; }
+        closeAllSockets();
         
         activeAudioNodes.current.forEach(n => {
             n.onended = null;
@@ -79,11 +103,10 @@ export function useGeminiTTS(systemInstruction, ttsOptions = {}) {
         if (audioContext.current) nextAudioTime.current = audioContext.current.currentTime; 
         currentOnComplete.current = null;
         currentOnError.current = null;
-    }, []);
+    }, [closeAllSockets]);
 
     const handleSpeak = useCallback((input, onComplete = null, onError = null, options = null) => {
-        const texts = Array.isArray(input) ? [...input] : [input];
-        if (texts.length === 0 || !texts[0].trim()) return;
+        const rawItems = Array.isArray(input) ? [...input] : [input];
 
         // Support flexible arguments: handleSpeak(text, { language: '...' })
         let actualOnComplete = onComplete;
@@ -93,6 +116,38 @@ export function useGeminiTTS(systemInstruction, ttsOptions = {}) {
             actualOptions = onComplete;
             actualOnComplete = null;
         }
+
+        const normalizedItems = rawItems
+            .map(entry => {
+                if (typeof entry === 'string') {
+                    return {
+                        text: entry,
+                        retries: 0,
+                        language: actualOptions?.language || null,
+                        languageCode: actualOptions?.languageCode !== undefined ? actualOptions.languageCode : languageCode,
+                        voiceName: actualOptions?.voiceName || voiceName,
+                    };
+                }
+                if (entry && typeof entry === 'object') {
+                    const resolvedLangCode = entry.languageCode !== undefined
+                        ? entry.languageCode
+                        : (actualOptions?.languageCode !== undefined ? actualOptions.languageCode : languageCode);
+                    const resolvedVoice = entry.voiceName
+                        || actualOptions?.voiceName
+                        || (resolvedLangCode === 'en-US' ? 'Leda' : voiceName);
+                    return {
+                        text: String(entry.text || ''),
+                        retries: 0,
+                        language: entry.language ?? actualOptions?.language ?? null,
+                        languageCode: resolvedLangCode,
+                        voiceName: resolvedVoice,
+                    };
+                }
+                return null;
+            })
+            .filter(item => item && item.text.trim());
+
+        if (normalizedItems.length === 0) return;
 
         const myKey = localStorage.getItem('geminiPaidApiKey') || localStorage.getItem('geminiApiKey');
         if (!myKey) {
@@ -105,6 +160,7 @@ export function useGeminiTTS(systemInstruction, ttsOptions = {}) {
         if (audioContext.current.state === 'suspended') audioContext.current.resume();
         
         stopSpeak();
+        const myPlaybackId = playbackIdRef.current;
 
         // Initialize and play the silent audio element to keep mobile JS alive
         if (!silentAudioRef.current) {
@@ -112,9 +168,7 @@ export function useGeminiTTS(systemInstruction, ttsOptions = {}) {
             silentAudioRef.current.loop = true;
         }
         
-        silentAudioRef.current.play().catch(e => {
-            // console.warn("Background audio hack failed:", e);
-        });
+        silentAudioRef.current.play().catch(() => {});
 
         if ('mediaSession' in navigator) {
             navigator.mediaSession.metadata = new MediaMetadata({
@@ -127,225 +181,192 @@ export function useGeminiTTS(systemInstruction, ttsOptions = {}) {
         nextAudioTime.current = audioContext.current.currentTime;
         currentOnComplete.current = actualOnComplete;
         currentOnError.current = actualOnError;
-        
-        // Map strings into objects to track retry attempts and language context
-        textQueue.current = texts.map(t => ({ 
-            text: t, 
-            retries: 0,
-            language: actualOptions?.language || null 
-        }));
+        textQueue.current = normalizedItems;
 
-        const sendNextText = () => {
-            while (textQueue.current.length > 0) {
-                const nextItem = textQueue.current.shift();
-                
-                if (nextItem && nextItem.text.trim()) {
-                    currentTurnData.current = nextItem;
-                    audioReceivedForCurrentTurn.current = false; // Reset flag for this turn
-                    currentTurnTranscript.current = ''; // Reset accumulated transcript
-                    currentTurnInterrupted.current = false; // Reset interrupted flag
-                    currentTurnAudioDuration.current = 0; // Reset audio duration accumulator for this turn
+        const getSessionKey = (item) => `${item.voiceName}|${item.languageCode || ''}`;
 
-                    const promptText = nextItem.language 
-                        ? `Read the following ${nextItem.language} text aloud exactly as written: "${nextItem.text}"`
-                        : `Read the following text aloud exactly as written: "${nextItem.text}"`;
+        const handleServerMessage = async (sessionKey, event) => {
+            if (playbackIdRef.current !== myPlaybackId) return;
 
-                    const clientMsg = JSON.stringify({
-                        clientContent: {
-                            turns: [{
-                                role: "user",
-                                parts: [{
-                                    text: promptText
-                                }]
-                            }],
-                            turnComplete: true
-                        }
-                    });
+            let rawData = event.data;
+            if (rawData instanceof Blob) rawData = await rawData.text();
+            if (playbackIdRef.current !== myPlaybackId) return;
 
-                    if (ws.current && ws.current.readyState === WebSocket.OPEN) {
-                        ws.current.send(clientMsg);
-                    } else {
-                        // If WebSocket is not open, put the item back and trigger connection
-                        textQueue.current.unshift(nextItem);
-                        currentTurnData.current = null;
-                        connectWebSocket();
-                    }
-                    return true;
-                }
+            const msg = JSON.parse(rawData);
+            const entry = wsPool.current.get(sessionKey);
+
+            if (msg.setupComplete && entry) {
+                entry.ready = true;
+                const pending = entry.pending.splice(0);
+                pending.forEach(cb => cb(entry.ws));
             }
-            return false;
-        };
 
-        const setupMessageHandlers = () => {
-            ws.current.onclose = (event) => {
-                if (event.code !== 1000 && event.code !== 1005) {
-                    console.warn(`Gemini TTS WebSocket Closed. Code: ${event.code}, Reason: ${event.reason || 'None'}`);
+            if (msg.serverContent && activeSessionKey.current === sessionKey) {
+                if (msg.serverContent.interrupted) {
+                    currentTurnInterrupted.current = true;
                 }
-            };
 
-            ws.current.onmessage = async (event) => {
-                let rawData = event.data;
-                if (rawData instanceof Blob) rawData = await rawData.text();
-                const msg = JSON.parse(rawData);
+                if (msg.serverContent.outputTranscription && msg.serverContent.outputTranscription.text) {
+                    currentTurnTranscript.current += msg.serverContent.outputTranscription.text;
+                }
+
+                if (msg.serverContent.modelTurn) {
+                    for (const part of msg.serverContent.modelTurn.parts) {
+                        if (part.inlineData && part.inlineData.mimeType.startsWith("audio/pcm")) {
+                            audioReceivedForCurrentTurn.current = true;
+                            playPCMChunk(part.inlineData.data);
+                        }
+                    }
+                }
                 
-                if (msg.setupComplete) {
-                    sendNextText(); 
-                }
-
-                if (msg.serverContent) {
-                    if (msg.serverContent.interrupted) {
-                        currentTurnInterrupted.current = true;
-                    }
-
-                    if (msg.serverContent.outputTranscription && msg.serverContent.outputTranscription.text) {
-                        currentTurnTranscript.current += msg.serverContent.outputTranscription.text;
-                    }
-
-                    if (msg.serverContent.modelTurn) {
-                        for (const part of msg.serverContent.modelTurn.parts) {
-                            if (part.inlineData && part.inlineData.mimeType.startsWith("audio/pcm")) {
-                                audioReceivedForCurrentTurn.current = true; // Mark that we got audio
-                                playPCMChunk(part.inlineData.data);
-                            }
-                        }
-                    }
+                if (msg.serverContent.turnComplete) {
+                    // CLIENT-SIDE VERIFICATION:
+                    // Verify that the speech was not truncated or interrupted before accepting completion
+                    const targetText = currentTurnData.current?.text || "";
+                    const spokenText = currentTurnTranscript.current || "";
+                    const duration = currentTurnAudioDuration.current;
                     
-                    if (msg.serverContent.turnComplete) {
-                        // CLIENT-SIDE VERIFICATION:
-                        // Verify that the speech was not truncated or interrupted before accepting completion
-                        const targetText = currentTurnData.current?.text || "";
-                        const spokenText = currentTurnTranscript.current || "";
-                        const duration = currentTurnAudioDuration.current;
-                        
-                        const cleanedText = targetText.trim();
-                        const charCount = cleanedText.length;
-                        const words = cleanedText.split(/\s+/).filter(Boolean);
-                        const wordCount = words.length;
+                    const cleanedText = targetText.trim();
+                    const charCount = cleanedText.length;
+                    const words = cleanedText.split(/\s+/).filter(Boolean);
+                    const wordCount = words.length;
 
-                        // Check if text is CJK (Japanese, Chinese, Korean)
-                        const isCJK = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af]/.test(cleanedText);
+                    const isCJK = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af]/.test(cleanedText);
 
-                        // Calculate minimum physical duration:
-                        // Fastest plausible speech: CJK ~7 chars/sec; Non-CJK ~24 chars/sec or ~4.5 words/sec.
-                        let minExpectedDuration = 0;
-                        if (charCount >= 8 || wordCount >= 2) {
-                            if (isCJK) {
-                                minExpectedDuration = (charCount / 7.0) * 0.65;
-                            } else {
-                                minExpectedDuration = Math.min(charCount / 24.0, wordCount / 4.5) * 0.65;
-                            }
+                    let minExpectedDuration = 0;
+                    if (charCount >= 8 || wordCount >= 2) {
+                        if (isCJK) {
+                            minExpectedDuration = (charCount / 7.0) * 0.65;
                         } else {
-                            minExpectedDuration = 0.2; // Very short phrases just need audible audio
+                            minExpectedDuration = Math.min(charCount / 24.0, wordCount / 4.5) * 0.65;
                         }
+                    } else {
+                        minExpectedDuration = 0.2;
+                    }
 
-                        const isDurationShort = duration < minExpectedDuration;
+                    const isDurationShort = duration < minExpectedDuration;
 
-                        // Secondary check if transcript was received
-                        const normalize = (s) => (s || "").replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
-                        const normTarget = normalize(targetText);
-                        const normSpoken = normalize(spokenText);
-                        const isTranscriptShort = (normSpoken.length > 0 && normTarget.length > 0)
-                            ? (normSpoken.length / normTarget.length < 0.65)
-                            : false;
+                    const normalize = (s) => (s || "").replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
+                    const normTarget = normalize(targetText);
+                    const normSpoken = normalize(spokenText);
+                    const isTranscriptShort = (normSpoken.length > 0 && normTarget.length > 0)
+                        ? (normSpoken.length / normTarget.length < 0.65)
+                        : false;
 
-                        const isInterrupted = currentTurnInterrupted.current;
-                        const isEmpty = !audioReceivedForCurrentTurn.current || duration < 0.15;
-                        const isTruncated = isDurationShort || isTranscriptShort;
+                    const isInterrupted = currentTurnInterrupted.current;
+                    const isEmpty = !audioReceivedForCurrentTurn.current || duration < 0.15;
+                    const isTruncated = isDurationShort || isTranscriptShort;
 
-                        const needsRetry = isEmpty || isInterrupted || isTruncated;
+                    const needsRetry = isEmpty || isInterrupted || isTruncated;
 
-                        console.log(
-                            `[Gemini TTS Turn] Duration: ${duration.toFixed(2)}s (min: ${minExpectedDuration.toFixed(2)}s) | ` +
-                            `Transcript: "${spokenText}" | needsRetry: ${needsRetry}`
-                        );
+                    console.log(
+                        `[Gemini TTS Turn] Session: ${sessionKey} | Duration: ${duration.toFixed(2)}s (min: ${minExpectedDuration.toFixed(2)}s) | ` +
+                        `Transcript: "${spokenText}" | needsRetry: ${needsRetry}`
+                    );
 
-                        // REPLAY/RETRY LOGIC: If the turn was empty, interrupted, or truncated early
-                        if (needsRetry && currentTurnData.current) {
-                            if (currentTurnData.current.retries < MAX_RETRIES) {
-                                const reason = isEmpty 
-                                    ? "empty response" 
-                                    : (isInterrupted 
-                                        ? "interrupted by server" 
-                                        : (isDurationShort 
-                                            ? `speech cut off early (${duration.toFixed(2)}s, expected >= ${minExpectedDuration.toFixed(2)}s)`
-                                            : `incomplete transcript (${normSpoken.length}/${normTarget.length} chars)`));
-                                console.warn(`[Gemini TTS] ${reason} detected. Retrying... (${currentTurnData.current.retries + 1}/${MAX_RETRIES})`);
-                                
-                                // Stop any partial audio from the incomplete turn immediately
-                                activeAudioNodes.current.forEach(n => {
-                                    n.onended = null;
-                                    try { n.stop(); } catch(e) {}
-                                });
-                                activeAudioNodes.current = [];
-                                if (audioContext.current) nextAudioTime.current = audioContext.current.currentTime + 0.05;
+                    if (needsRetry && currentTurnData.current) {
+                        if (currentTurnData.current.retries < MAX_RETRIES) {
+                            const reason = isEmpty 
+                                ? "empty response" 
+                                : (isInterrupted 
+                                    ? "interrupted by server" 
+                                    : (isDurationShort 
+                                        ? `speech cut off early (${duration.toFixed(2)}s, expected >= ${minExpectedDuration.toFixed(2)}s)`
+                                        : `incomplete transcript (${normSpoken.length}/${normTarget.length} chars)`));
+                            console.warn(`[Gemini TTS] ${reason} detected. Retrying... (${currentTurnData.current.retries + 1}/${MAX_RETRIES})`);
+                            
+                            activeAudioNodes.current.forEach(n => {
+                                n.onended = null;
+                                try { n.stop(); } catch(e) {}
+                            });
+                            activeAudioNodes.current = [];
+                            if (audioContext.current) nextAudioTime.current = audioContext.current.currentTime + 0.05;
 
-                                // Put it back at the front of the queue with an incremented retry counter
-                                textQueue.current.unshift({
-                                    text: currentTurnData.current.text,
-                                    retries: currentTurnData.current.retries + 1,
-                                    language: currentTurnData.current.language
-                                });
-                                
-                                // Small pause to allow WebSocket pipeline to settle before retry
-                                setTimeout(() => {
-                                    sendNextText();
-                                }, 50);
-                                return; // Skip completion check block below for this failed turn
-                            } else {
-                                console.warn("[Gemini TTS] Max retries reached. Aborting playback.");
-                                
-                                const errorCb = currentOnError.current;
-                                currentOnComplete.current = null; 
-                                currentOnError.current = null;
-                                
-                                stopSpeak();
-                                
-                                if (errorCb) errorCb();
-                                return;
-                            }
+                            textQueue.current.unshift({
+                                ...currentTurnData.current,
+                                retries: currentTurnData.current.retries + 1,
+                            });
+                            
+                            setTimeout(() => {
+                                if (playbackIdRef.current === myPlaybackId) sendNextText();
+                            }, 50);
+                            return;
+                        } else {
+                            console.warn("[Gemini TTS] Max retries reached. Aborting playback.");
+                            const errorCb = currentOnError.current;
+                            currentOnComplete.current = null; 
+                            currentOnError.current = null;
+                            stopSpeak();
+                            if (errorCb) errorCb();
+                            return;
                         }
+                    }
 
-                        // Normal completion check
-                        if (completionIntervalRef.current) {
+                    if (completionIntervalRef.current) {
+                        clearInterval(completionIntervalRef.current);
+                        completionIntervalRef.current = null;
+                    }
+
+                    completionIntervalRef.current = setInterval(() => {
+                        if (playbackIdRef.current !== myPlaybackId) {
                             clearInterval(completionIntervalRef.current);
                             completionIntervalRef.current = null;
+                            return;
                         }
+                        if (activeAudioNodes.current.length === 0) {
+                            clearInterval(completionIntervalRef.current);
+                            completionIntervalRef.current = null;
+                            
+                            const hasMore = sendNextText();
+                            if (!hasMore) {
+                                if (silentAudioRef.current) silentAudioRef.current.pause();
+                                closeAllSockets();
 
-                        completionIntervalRef.current = setInterval(() => {
-                            if (activeAudioNodes.current.length === 0) {
-                                clearInterval(completionIntervalRef.current);
-                                completionIntervalRef.current = null;
-                                
-                                const hasMore = sendNextText();
-                                if (!hasMore) {
-                                    if (silentAudioRef.current) silentAudioRef.current.pause();
-
-                                    if (currentOnComplete.current) {
-                                        const cb = currentOnComplete.current;
-                                        currentOnComplete.current = null;
-                                        cb();
-                                    }
-                                    currentOnError.current = null;
+                                if (currentOnComplete.current) {
+                                    const cb = currentOnComplete.current;
+                                    currentOnComplete.current = null;
+                                    cb();
                                 }
+                                currentOnError.current = null;
                             }
-                        }, 100);
-                    }
+                        }
+                    }, 100);
                 }
-            };
-
-            ws.current.onerror = (e) => {
-                console.warn("Audio connection failed.", e);
-                if (currentOnError.current) currentOnError.current();
-            };
+            }
         };
 
-        const connectWebSocket = () => {
-            ws.current = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${myKey.trim()}`);
-            ws.current.onopen = () => {
+        const getOrConnectSocket = (itemVoice, itemLangCode, onReady) => {
+            const sessionKey = `${itemVoice}|${itemLangCode || ''}`;
+            const existing = wsPool.current.get(sessionKey);
+
+            if (existing) {
+                if (existing.ws.readyState === WebSocket.OPEN && existing.ready) {
+                    if (onReady) onReady(existing.ws);
+                    return;
+                }
+                if (existing.ws.readyState === WebSocket.CONNECTING || existing.ws.readyState === WebSocket.OPEN) {
+                    if (onReady) existing.pending.push(onReady);
+                    return;
+                }
+                wsPool.current.delete(sessionKey);
+            }
+
+            const socket = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${myKey.trim()}`);
+            const entry = { ws: socket, ready: false, pending: onReady ? [onReady] : [] };
+            wsPool.current.set(sessionKey, entry);
+
+            socket.onopen = () => {
+                if (playbackIdRef.current !== myPlaybackId) {
+                    socket.close();
+                    return;
+                }
                 const speechConfig = {
-                    voiceConfig: { prebuiltVoiceConfig: { voiceName } },
-                    ...(languageCode ? { languageCode } : {})
+                    voiceConfig: { prebuiltVoiceConfig: { voiceName: itemVoice } },
+                    ...(itemLangCode ? { languageCode: itemLangCode } : {})
                 };
+                const instructionText = itemLangCode === 'en-US'
+                    ? ENGLISH_TTS_SYSTEM_INSTRUCTION
+                    : systemInstruction;
                 const setupMessage = {
                     setup: {
                         model: "models/gemini-live-1",
@@ -355,21 +376,92 @@ export function useGeminiTTS(systemInstruction, ttsOptions = {}) {
                             thinkingConfig: { thinkingLevel: "LOW" }
                         },
                         outputAudioTranscription: {},
-                        systemInstruction: { parts: [{ text: systemInstruction }] }
+                        systemInstruction: { parts: [{ text: instructionText }] }
                     }
                 };
-                ws.current.send(JSON.stringify(setupMessage));
+                console.log(`[Gemini TTS Setup] Opening new WebSocket (${sessionKey})`, {
+                    model: setupMessage.setup.model,
+                    speechConfig: setupMessage.setup.generationConfig.speechConfig,
+                    isEnglishInstruction: itemLangCode === 'en-US'
+                });
+                socket.send(JSON.stringify(setupMessage));
             };
-            setupMessageHandlers();
+
+            socket.onmessage = (event) => handleServerMessage(sessionKey, event);
+
+            socket.onclose = (event) => {
+                if (wsPool.current.get(sessionKey)?.ws === socket) {
+                    wsPool.current.delete(sessionKey);
+                }
+                if (playbackIdRef.current !== myPlaybackId) return;
+                if (event.code !== 1000 && event.code !== 1005) {
+                    console.warn(`Gemini TTS WebSocket Closed (${sessionKey}). Code: ${event.code}, Reason: ${event.reason || 'None'}`);
+                    if (activeSessionKey.current === sessionKey && currentOnError.current) {
+                        const errorCb = currentOnError.current;
+                        stopSpeak();
+                        errorCb();
+                    }
+                }
+            };
+
+            socket.onerror = (e) => {
+                if (playbackIdRef.current !== myPlaybackId) return;
+                console.warn(`Audio connection failed (${sessionKey}).`, e);
+                if (activeSessionKey.current === sessionKey && currentOnError.current) {
+                    const errorCb = currentOnError.current;
+                    stopSpeak();
+                    errorCb();
+                }
+            };
         };
 
-        if (!ws.current || ws.current.readyState !== WebSocket.OPEN) {
-            connectWebSocket();
-        } else {
-            setupMessageHandlers();
-            sendNextText();
-        }
-    }, [playPCMChunk, stopSpeak, systemInstruction, voiceName, languageCode]);
+        const sendNextText = () => {
+            while (textQueue.current.length > 0) {
+                const nextItem = textQueue.current.shift();
+                
+                if (nextItem && nextItem.text.trim()) {
+                    const sessionKey = getSessionKey(nextItem);
+                    activeSessionKey.current = sessionKey;
+                    currentTurnData.current = nextItem;
+                    audioReceivedForCurrentTurn.current = false;
+                    currentTurnTranscript.current = '';
+                    currentTurnInterrupted.current = false;
+                    currentTurnAudioDuration.current = 0;
+
+                    const promptText = nextItem.language 
+                        ? `Read the following ${nextItem.language} text aloud exactly as written: "${nextItem.text}"`
+                        : `Read the following text aloud exactly as written: "${nextItem.text}"`;
+
+                    const clientMsg = JSON.stringify({
+                        clientContent: {
+                            turns: [{
+                                role: "user",
+                                parts: [{ text: promptText }]
+                            }],
+                            turnComplete: true
+                        }
+                    });
+
+                    // Pre-warm the next item's session if it uses a different voice/languageCode
+                    const upcoming = textQueue.current[0];
+                    if (upcoming && getSessionKey(upcoming) !== sessionKey) {
+                        getOrConnectSocket(upcoming.voiceName, upcoming.languageCode, null);
+                    }
+
+                    getOrConnectSocket(nextItem.voiceName, nextItem.languageCode, (socket) => {
+                        if (playbackIdRef.current !== myPlaybackId || activeSessionKey.current !== sessionKey) return;
+                        console.log(`[Gemini TTS Send] (${sessionKey}) -> ${promptText}`);
+                        socket.send(clientMsg);
+                    });
+
+                    return true;
+                }
+            }
+            return false;
+        };
+
+        sendNextText();
+    }, [playPCMChunk, stopSpeak, closeAllSockets, systemInstruction, voiceName, languageCode]);
 
     return { handleSpeak, stopSpeak };
 }
