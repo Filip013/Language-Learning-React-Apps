@@ -200,7 +200,7 @@ export default function LingoCraft() {
 
         try {
             const rawText = await fetchGeminiContentStream({
-                model: 'gemini-4-hydrogen',
+                model: 'gemini-4-helium',
                 payload,
                 keyPreference: 'paid',
                 onChunk: (accumulatedText) => {

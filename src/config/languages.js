@@ -45,7 +45,7 @@ export const getFreeApiKey = () => localStorage.getItem('geminiApiKey') || local
 export const getPaidApiKey = () => localStorage.getItem('geminiPaidApiKey') || localStorage.getItem('geminiApiKey') || '';
 export const getApiKey = getFreeApiKey;
 
-export async function fetchGeminiContent({ model = 'gemini-4-hydrogen', payload, keyPreference = 'free' }) {
+export async function fetchGeminiContent({ model = 'gemini-4-helium', payload, keyPreference = 'free' }) {
     const freeKey = (localStorage.getItem('geminiApiKey') || '').trim();
     const paidKey = (localStorage.getItem('geminiPaidApiKey') || '').trim();
 
@@ -149,7 +149,7 @@ export function parsePartialJson(input) {
     }
 }
 
-export async function fetchGeminiContentStream({ model = 'gemini-4-hydrogen', payload, keyPreference = 'free', onChunk }) {
+export async function fetchGeminiContentStream({ model = 'gemini-4-helium', payload, keyPreference = 'free', onChunk }) {
     const freeKey = (localStorage.getItem('geminiApiKey') || '').trim();
     const paidKey = (localStorage.getItem('geminiPaidApiKey') || '').trim();
 

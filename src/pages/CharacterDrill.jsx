@@ -51,7 +51,7 @@ export default function CharacterDrill() {
   // Developer Testing Settings
   const [showSettings, setShowSettings] = useState(false);
   const [selectedKeyType, setSelectedKeyType] = useState('free'); // 'free' | 'paid'
-  const [selectedModel, setSelectedModel] = useState('gemini-4-hydrogen'); 
+  const [selectedModel, setSelectedModel] = useState('gemini-4-helium'); 
   
   // Data State
   const [lexiconChars, setLexiconChars] = useState([]);
@@ -534,7 +534,7 @@ export default function CharacterDrill() {
                       onChange={(e) => setSelectedModel(e.target.value)}
                       className={`px-3 py-1.5 rounded-lg border font-medium outline-none ${isDarkMode ? 'bg-zinc-800 border-zinc-700 text-zinc-200' : 'bg-white border-stone-300 text-stone-700'}`}
                   >
-                      <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
+                      <option value="gemini-4-helium">Gemini 4 Helium</option>
                       <option value="gemini-4-carbon">Gemini 4 Carbon</option>
                   </select>
               </div>
