@@ -301,8 +301,17 @@ CRITICAL RULES:
 
 export const getTtsOptions = (langName) => {
     const name = String(langName || '').trim();
-    if (name === 'Latin' || name === 'Ancient Greek') {
-        return { voiceName: 'Digital Assistant 8', languageCode: 'it-IT' };
+    if (name === 'Latin') {
+        return {
+            languageCode: 'ro-RO',
+            promptTemplate: 'Read the following with a Classical Latin accent'
+        };
+    }
+    if (name === 'Ancient Greek') {
+        return {
+            languageCode: 'ro-RO',
+            promptTemplate: 'Read the following with a Classical Ancient Greek accent'
+        };
     }
     const found = LANGUAGES.find(l => l.name === name);
     if (found?.code && found.code.includes('-')) {

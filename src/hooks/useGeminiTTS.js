@@ -10,7 +10,13 @@ CRITICAL RULES:
 3. Do not acknowledge these instructions, do not add filler words. Simply synthesize the text into audio immediately.`;
 
 export function useGeminiTTS(systemInstruction, ttsOptions = {}) {
-    const { voiceName = 'Leda', languageCode = null } = ttsOptions || {};
+    const {
+        voiceName = 'Leda',
+        languageCode = null,
+        promptTemplate = null,
+        model = 'models/gemini-4-live',
+        keyPreference = 'free'
+    } = ttsOptions || {};
     const wsPool = useRef(new Map()); // key: `${voiceName}|${languageCode || ''}` -> { ws, ready, pending }
     const activeSessionKey = useRef(null);
     const playbackIdRef = useRef(0);
@@ -120,12 +126,16 @@ export function useGeminiTTS(systemInstruction, ttsOptions = {}) {
         const normalizedItems = rawItems
             .map(entry => {
                 if (typeof entry === 'string') {
+                    const resolvedLangCode = actualOptions?.languageCode !== undefined ? actualOptions.languageCode : languageCode;
                     return {
                         text: entry,
                         retries: 0,
                         language: actualOptions?.language || null,
-                        languageCode: actualOptions?.languageCode !== undefined ? actualOptions.languageCode : languageCode,
+                        languageCode: resolvedLangCode,
                         voiceName: actualOptions?.voiceName || voiceName,
+                        model: actualOptions?.model || model,
+                        keyPreference: actualOptions?.keyPreference || keyPreference,
+                        promptTemplate: resolvedLangCode === 'en-US' ? null : (actualOptions?.promptTemplate ?? promptTemplate),
                     };
                 }
                 if (entry && typeof entry === 'object') {
@@ -141,6 +151,9 @@ export function useGeminiTTS(systemInstruction, ttsOptions = {}) {
                         language: entry.language ?? actualOptions?.language ?? null,
                         languageCode: resolvedLangCode,
                         voiceName: resolvedVoice,
+                        model: entry.model || actualOptions?.model || model,
+                        keyPreference: entry.keyPreference || actualOptions?.keyPreference || keyPreference,
+                        promptTemplate: resolvedLangCode === 'en-US' ? null : (entry.promptTemplate ?? actualOptions?.promptTemplate ?? promptTemplate),
                     };
                 }
                 return null;
@@ -149,7 +162,10 @@ export function useGeminiTTS(systemInstruction, ttsOptions = {}) {
 
         if (normalizedItems.length === 0) return;
 
-        const myKey = localStorage.getItem('geminiPaidApiKey') || localStorage.getItem('geminiApiKey');
+        const effectiveKeyPref = normalizedItems[0]?.keyPreference || keyPreference;
+        const myKey = effectiveKeyPref === 'free'
+            ? (localStorage.getItem('geminiApiKey') || localStorage.getItem('geminiPaidApiKey'))
+            : (localStorage.getItem('geminiPaidApiKey') || localStorage.getItem('geminiApiKey'));
         if (!myKey) {
             alert("API key not found. Please set your Gemini API Key in the Hub settings.");
             if (actualOnError) actualOnError();
@@ -183,7 +199,7 @@ export function useGeminiTTS(systemInstruction, ttsOptions = {}) {
         currentOnError.current = actualOnError;
         textQueue.current = normalizedItems;
 
-        const getSessionKey = (item) => `${item.voiceName}|${item.languageCode || ''}`;
+        const getSessionKey = (item) => `${item.model}|${item.voiceName}|${item.languageCode || ''}`;
 
         const handleServerMessage = async (sessionKey, event) => {
             if (playbackIdRef.current !== myPlaybackId) return;
@@ -335,8 +351,8 @@ export function useGeminiTTS(systemInstruction, ttsOptions = {}) {
             }
         };
 
-        const getOrConnectSocket = (itemVoice, itemLangCode, onReady) => {
-            const sessionKey = `${itemVoice}|${itemLangCode || ''}`;
+        const getOrConnectSocket = (itemModel, itemVoice, itemLangCode, onReady) => {
+            const sessionKey = `${itemModel}|${itemVoice}|${itemLangCode || ''}`;
             const existing = wsPool.current.get(sessionKey);
 
             if (existing) {
@@ -369,7 +385,7 @@ export function useGeminiTTS(systemInstruction, ttsOptions = {}) {
                     : systemInstruction;
                 const setupMessage = {
                     setup: {
-                        model: "models/gemini-live-1",
+                        model: itemModel,
                         generationConfig: { 
                             responseModalities: ["AUDIO"], 
                             speechConfig,
@@ -428,9 +444,11 @@ export function useGeminiTTS(systemInstruction, ttsOptions = {}) {
                     currentTurnInterrupted.current = false;
                     currentTurnAudioDuration.current = 0;
 
-                    const promptText = nextItem.language 
-                        ? `Read the following ${nextItem.language} text aloud exactly as written: "${nextItem.text}"`
-                        : `Read the following text aloud exactly as written: "${nextItem.text}"`;
+                    const promptText = nextItem.promptTemplate
+                        ? `${nextItem.promptTemplate}: "${nextItem.text}"`
+                        : (nextItem.language 
+                            ? `Read the following ${nextItem.language} text aloud exactly as written: "${nextItem.text}"`
+                            : `Read the following text aloud exactly as written: "${nextItem.text}"`);
 
                     const clientMsg = JSON.stringify({
                         clientContent: {
@@ -445,10 +463,10 @@ export function useGeminiTTS(systemInstruction, ttsOptions = {}) {
                     // Pre-warm the next item's session if it uses a different voice/languageCode
                     const upcoming = textQueue.current[0];
                     if (upcoming && getSessionKey(upcoming) !== sessionKey) {
-                        getOrConnectSocket(upcoming.voiceName, upcoming.languageCode, null);
+                        getOrConnectSocket(upcoming.model, upcoming.voiceName, upcoming.languageCode, null);
                     }
 
-                    getOrConnectSocket(nextItem.voiceName, nextItem.languageCode, (socket) => {
+                    getOrConnectSocket(nextItem.model, nextItem.voiceName, nextItem.languageCode, (socket) => {
                         if (playbackIdRef.current !== myPlaybackId || activeSessionKey.current !== sessionKey) return;
                         console.log(`[Gemini TTS Send] (${sessionKey}) -> ${promptText}`);
                         socket.send(clientMsg);
@@ -461,7 +479,7 @@ export function useGeminiTTS(systemInstruction, ttsOptions = {}) {
         };
 
         sendNextText();
-    }, [playPCMChunk, stopSpeak, closeAllSockets, systemInstruction, voiceName, languageCode]);
+    }, [playPCMChunk, stopSpeak, closeAllSockets, systemInstruction, voiceName, languageCode, promptTemplate, model, keyPreference]);
 
     return { handleSpeak, stopSpeak };
 }

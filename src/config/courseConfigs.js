@@ -721,8 +721,8 @@ TASKS:
         transliterationKey: 'transliteration',
         lexiconDoc: 'lexicon',
         ttsUseTransliteration: true, // Audio engine reads transliteration for Erasmian pronunciation
-        ttsVoiceName: 'Digital Assistant 8',
-        ttsLanguageCode: 'it-IT',
+        ttsLanguageCode: 'ro-RO',
+        ttsPromptTemplate: 'Read the following with a Classical Ancient Greek accent',
         
         labels: {
             greek: 'Ancient Greek',
@@ -895,8 +895,8 @@ TASKS:
         hasReading: true,
         hasTestTab: false,
         hasSweepTab: false,
-        ttsVoiceName: 'Digital Assistant 8',
-        ttsLanguageCode: 'it-IT',
+        ttsLanguageCode: 'ro-RO',
+        ttsPromptTemplate: 'Read the following with a Classical Latin accent',
         ttsSystemInstruction: SHARED_TTS_PROMPT + "\n\nCRITICAL INSTRUCTION: When speaking Latin, use Classical Latin pronunciation.",
         promptSystemInstruction: `You are an expert Classical Latin curriculum designer. Generate a highly structured lesson. Use macrons consistently.
         
