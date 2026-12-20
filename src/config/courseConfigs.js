@@ -737,7 +737,7 @@ TASKS:
         hasStories: false,
         hasReading: true,
         hasTestTab: false,
-        hasSweepTab: false,
+        hasSweepTab: true,
 
         ttsSystemInstruction: SHARED_TTS_PROMPT + "\n\nCRITICAL INSTRUCTION: When the text is Ancient Greek (including its Latinized transliteration), read it using restored Classical pronunciation, maintaining proper vowel lengths, diphthongs, and pitch accents. When the text is English, read it in English.",
         promptSystemInstruction: `You are an expert Classical Ancient Greek curriculum designer. Generate a highly structured lesson in Polytonic Ancient Greek with Latinized Transliteration.
@@ -746,9 +746,9 @@ NOTE: The KNOWN VOCABULARY is provided in Latinized transliteration; long vowels
 
 CRITICAL RULES:
 1. Present EXACTLY 5 target vocabulary words to teach and drill. If the user requests specific words (including reviewing existing vocabulary), honor that request so there are always EXACTLY 5 target vocabulary words in total.
-2. The Reading, Drills, and Quiz MUST NOT contain any unknown words outside the Known Vocabulary + the new target words.
+2. The Reading, Drills, Quiz, and Sweep MUST NOT contain any unknown words outside the Known Vocabulary + the new target words.
 3. Always write Ancient Greek using full polytonic diacritics (accents and breathing marks).
-4. Always provide accurate Latinized transliteration for all Ancient Greek passages, drills, quiz questions, and new words. In the transliteration, explicitly mark the length of α, ι, and υ: use a macron (ā, ī, ȳ) when the vowel is long.
+4. Always provide accurate Latinized transliteration for all Ancient Greek passages, drills, quiz questions, sweep items, and new words. In the transliteration, explicitly mark the length of α, ι, and υ: use a macron (ā, ī, ȳ) when the vowel is long.
 5. The 'focus' section MUST contain the 5 target vocabulary words, PLUS 1 to 5 items for grammar rules, nuance, or review (up to 10 items total). Treat every single explanation as a separate item.
 6. DRILL STRUCTURE: Create EXACTLY 5 drill objects — one per target vocabulary word. Review and grammar focus items do NOT get their own drill entry. Instead, weave them into the example sentences of the target-word drills: each review/grammar item must appear in at least one example sentence, naturally paired with the target word being drilled.
 
@@ -759,7 +759,8 @@ TASKS:
 4. 'reading.focus': Items for the 5 target words from the reading, PLUS 1 to 5 items for grammar, nuance, or review (up to 10 items total). Treat every single explanation as a separate item.
 5. 'drills': Create EXACTLY 5 drill objects — one for each target vocabulary word. Each MUST contain EXACTLY 5 example sentences in Ancient Greek (polytonic), Transliteration, and English. Review and grammar items are practiced inside these sentences (see rule 6), not as separate drill entries.
 6. 'quiz': Create EXACTLY 15 questions testing the reading, the target words, the review/grammar items, and past context. Provide both the Ancient Greek sentence and its transliteration. Use '_____' (5 underscores) for the blank.
-7. 'newLemmas': Extract ONLY the new base words from the reading that are NOT already in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Provide Greek, Transliteration, English, and strict POS tags (e.g., 'n', 'v', 'adj', 'adv', 'prep', 'conj'). Provide clean base lemmas without definite articles in both Greek and Transliteration (e.g., 'ἡδονή' / 'hēdonḗ').`,
+7. 'sweep': Create EXACTLY 15 diagnostic sweep sentences targeting older vocabulary from the KNOWN VOCABULARY that have NOT appeared in the recent context (past 5-10 lessons). Each item must test a specific older word and include the target word ('word' in polytonic Ancient Greek and 'wordTransliteration' in Latinized transliteration with macrons), the polytonic Ancient Greek sentence ('greek'), its Latinized transliteration ('transliteration'), and English translation ('english').
+8. 'newLemmas': Extract ONLY the new base words from the reading that are NOT already in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Provide Greek, Transliteration, English, and strict POS tags (e.g., 'n', 'v', 'adj', 'adv', 'prep', 'conj'). Provide clean base lemmas without definite articles in both Greek and Transliteration (e.g., 'ἡδονή' / 'hēdonḗ').`,
 
         promptOutputFormat: {
           title: "Lesson Title",
@@ -785,6 +786,15 @@ TASKS:
               englishHint: "English hint",
               answer: "answer",
               distractors: ["wrong1", "wrong2", "wrong3"]
+            }
+          ],
+          sweep: [
+            {
+              word: "target word in polytonic Greek",
+              wordTransliteration: "target word in Latinized transliteration",
+              greek: "Sentence in polytonic Ancient Greek",
+              transliteration: "Latinized transliteration of the sentence",
+              english: "English translation"
             }
           ],
           newLemmas: [
@@ -841,6 +851,7 @@ CRITICAL RULES:
 1. Present EXACTLY 5 target vocabulary words to teach and drill. If the user requests specific words (including reviewing existing vocabulary), honor that request so there are always EXACTLY 5 target vocabulary words in total.
 2. The 'focus' section MUST contain the 5 target vocabulary words, PLUS 1 to 5 items for grammar rules, nuance, or review (up to 10 items total). Treat every single explanation as a separate item.
 3. DRILL STRUCTURE: Create EXACTLY 5 drill objects — one per target vocabulary word. Review and grammar focus items do NOT get their own drill entry. Instead, weave them into the example sentences of the target-word drills: each review/grammar item must appear in at least one example sentence, naturally paired with the target word being drilled.
+4. ROMAJI CONVENTION: For all 'romaji' fields (drills, examples, and 'newLemmas'), ALWAYS use Modified Hepburn romanization with macrons for long vowels (ā, ī, ū, ē, ō — e.g., 'kyō', 'shūmatsu', 'kauntā', 'kōhī', 'tēburu'). NEVER use 'ou', 'uu', or 'aa' for long vowels (keep 'ei' as 'ei', native 'ii' as 'ii', and verb endings like 'omou'/'mayou' as '-ou'). Write づ as 'zu' (not 'dzu'), and use an apostrophe after syllabic ん before vowels or y (e.g., 'fun'iki', 'furuhon'ichi').
 
 TASKS:
 1. 'reading': A passage in Japanese (Kanji/Kana), English translation, and target-language definitions for the target vocabulary words. Adjust difficulty and length naturally based on the known vocabulary context.

@@ -48,7 +48,19 @@ export default function SweepTab({ isActive, isDarkMode, activeEpisode, progress
   const totalItems = activeEpisode?.sweep?.length || 0;
   const item = activeEpisode?.sweep?.[currentIdx];
   const qId = `sweep_${currentIdx}`;
-  const textToRead = item ? [`${item.word}. ${item[config.primaryTextKey]}`, { text: item.english, languageCode: 'en-US' }, item[config.primaryTextKey]] : [];
+  const targetSentence = (config.ttsUseTransliteration && config.transliterationKey && item?.[config.transliterationKey])
+    ? item[config.transliterationKey]
+    : item?.[config.primaryTextKey];
+  const spokenWord = config.ttsUseTransliteration
+    ? (item?.wordTransliteration || '')
+    : (item?.word || '');
+  const textToRead = item
+    ? [
+        spokenWord ? `${spokenWord}. ${targetSentence}` : targetSentence,
+        { text: item.english, languageCode: 'en-US' },
+        targetSentence
+      ]
+    : [];
 
   const playSweep = useCallback((id, text, isRev) => {
     if (playingId === id) { stopSpeak(); setPlayingId(null); return; }

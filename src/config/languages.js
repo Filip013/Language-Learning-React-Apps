@@ -256,6 +256,8 @@ export const getSystemInstruction = (langName) => {
         rules.push("3. IMPORTANT: You MUST mark all long vowels with macrons (ā, ē, ī, ō, ū) throughout all Latin sentences and words.");
     } else if (langName === 'Ancient Greek') {
         rules.push("3. IMPORTANT: Mark long vowels with macrons (ā, ē, ī, ō, ȳ) in the Latinized transliteration/transcription field.");
+    } else if (langName === 'Japanese') {
+        rules.push("3. IMPORTANT: In the 'transcription' field, ALWAYS use Modified Hepburn rōmaji with macrons for long vowels (ā, ī, ū, ē, ō — e.g., 'kyō', 'shūmatsu', 'kauntā', 'kōhī', 'tēburu'), never 'ou'/'uu'/'aa' for long vowels (keep 'ei', native 'ii', and verb endings like 'omou'). Write づ as 'zu' (not 'dzu'), and use an apostrophe after syllabic ん before vowels or y (e.g., 'fun'iki').");
     }
 
     const ruleNum = rules.length + 1;
