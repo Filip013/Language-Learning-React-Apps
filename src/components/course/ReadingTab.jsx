@@ -1,14 +1,18 @@
 // src/components/course/ReadingTab.jsx
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
 import { BookOpen, Lightbulb, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useSwipeable } from 'react-swipeable';
 import PlayButton from '../common/PlayButton';
 import NoteButton from '../common/NoteButton';
 
+// Persist scroll positions per course/episode/sub-tab for the current app session
+const savedReadingScrollPositions = new Map();
+
 export default function ReadingTab({ isActive, isDarkMode, activeEpisode, handleSpeak, stopSpeak, config, progressState, updateFirebase, handleOpenNote, onTabNext, onTabPrev }) {
   const [playingId, setPlayingId] = useState(null);
   const [slideDirection, setSlideDirection] = useState('next');
   const cardRef = useRef(null);
+  const scrollContainerRef = useRef(null);
   const [activeView, setActiveView] = useState('');
 
   const reading = activeEpisode?.reading;
@@ -63,6 +67,23 @@ export default function ReadingTab({ isActive, isDarkMode, activeEpisode, handle
 
   const currentIndex = pages.findIndex(p => p.id === effectiveActiveView);
   const notes = progressState?.notes || {};
+  const scrollKey = `${config.dbAppId || config.id || ''}:${activeEpisode?.id || ''}:${effectiveActiveView}`;
+
+  const saveCurrentScroll = useCallback(() => {
+    if (isActive && scrollContainerRef.current && effectiveActiveView) {
+      savedReadingScrollPositions.set(scrollKey, scrollContainerRef.current.scrollTop);
+    }
+  }, [isActive, scrollKey, effectiveActiveView]);
+
+  const handleScroll = useCallback((e) => {
+    if (!isActive || !effectiveActiveView) return;
+    savedReadingScrollPositions.set(scrollKey, e.currentTarget.scrollTop);
+  }, [isActive, scrollKey, effectiveActiveView]);
+
+  useLayoutEffect(() => {
+    if (!isActive || !effectiveActiveView || !scrollContainerRef.current) return;
+    scrollContainerRef.current.scrollTop = savedReadingScrollPositions.get(scrollKey) || 0;
+  }, [scrollKey, isActive, effectiveActiveView]);
 
   const playAudio = useCallback((id, text) => {
     if (playingId === id) { stopSpeak(); setPlayingId(null); return; }
@@ -73,21 +94,23 @@ export default function ReadingTab({ isActive, isDarkMode, activeEpisode, handle
 
   const handleNext = useCallback(() => {
     if (currentIndex < pages.length - 1) {
+      saveCurrentScroll();
       setSlideDirection('next');
       setActiveView(pages[currentIndex + 1].id);
     } else if (onTabNext) {
       onTabNext();
     }
-  }, [currentIndex, pages, onTabNext]);
+  }, [currentIndex, pages, onTabNext, saveCurrentScroll]);
 
   const handlePrev = useCallback(() => {
     if (currentIndex > 0) {
+      saveCurrentScroll();
       setSlideDirection('prev');
       setActiveView(pages[currentIndex - 1].id);
     } else if (onTabPrev) {
       onTabPrev();
     }
-  }, [currentIndex, pages, onTabPrev]);
+  }, [currentIndex, pages, onTabPrev, saveCurrentScroll]);
 
   const swipeHandlers = useSwipeable({
     onSwipedLeft: handleNext,
@@ -181,6 +204,7 @@ export default function ReadingTab({ isActive, isDarkMode, activeEpisode, handle
             <button 
               key={p.id} 
               onClick={() => {
+                saveCurrentScroll();
                 setSlideDirection(idx > currentIndex ? 'next' : 'prev');
                 setActiveView(p.id);
               }}
@@ -202,7 +226,7 @@ export default function ReadingTab({ isActive, isDarkMode, activeEpisode, handle
             
             {effectiveActiveView === 'defs' && Array.isArray(reading?.definitions) && (
               <>
-                <div className={`flex-1 overflow-y-auto overscroll-contain p-4 md:p-6 no-scrollbar ${config.fontClass || ''}`}>
+                <div ref={scrollContainerRef} onScroll={handleScroll} className={`flex-1 overflow-y-auto overscroll-contain p-4 md:p-6 no-scrollbar ${config.fontClass || ''}`}>
                   <ul className={`space-y-3 ${config.scriptStyles?.bodyText || 'text-lg md:text-xl font-normal leading-relaxed'}`}>
                     {reading.definitions.map((def, idx) => (
                       <li key={idx}>
@@ -221,7 +245,7 @@ export default function ReadingTab({ isActive, isDarkMode, activeEpisode, handle
 
             {effectiveActiveView === 'read' && (
               <>
-                <div className={`flex-1 overflow-y-auto overscroll-contain p-4 md:p-6 space-y-4 no-scrollbar ${config.fontClass || ''} ${config.scriptStyles?.bodyText || 'text-lg md:text-xl font-normal leading-relaxed'}`}>
+                <div ref={scrollContainerRef} onScroll={handleScroll} className={`flex-1 overflow-y-auto overscroll-contain p-4 md:p-6 space-y-4 no-scrollbar ${config.fontClass || ''} ${config.scriptStyles?.bodyText || 'text-lg md:text-xl font-normal leading-relaxed'}`}>
                   {(targetText || '').split('\n\n').filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}
                 </div>
                 <div className={`shrink-0 flex items-center justify-between p-3 border-t ${isDarkMode ? 'border-stone-800' : 'border-stone-100'}`}>
@@ -242,7 +266,7 @@ export default function ReadingTab({ isActive, isDarkMode, activeEpisode, handle
 
             {effectiveActiveView === 'transliteration' && config.transliterationKey && reading?.[config.transliterationKey] && (
               <>
-                <div className={`flex-1 overflow-y-auto overscroll-contain p-4 md:p-6 space-y-4 no-scrollbar font-sans text-lg md:text-xl leading-relaxed ${isDarkMode ? 'text-stone-300' : 'text-stone-700'}`}>
+                <div ref={scrollContainerRef} onScroll={handleScroll} className={`flex-1 overflow-y-auto overscroll-contain p-4 md:p-6 space-y-4 no-scrollbar font-sans text-lg md:text-xl leading-relaxed ${isDarkMode ? 'text-stone-300' : 'text-stone-700'}`}>
                   {(reading[config.transliterationKey] || '').split('\n\n').filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}
                 </div>
                 <div className={`shrink-0 flex items-center justify-between p-3 border-t ${isDarkMode ? 'border-stone-800' : 'border-stone-100'}`}>
@@ -254,7 +278,7 @@ export default function ReadingTab({ isActive, isDarkMode, activeEpisode, handle
 
             {effectiveActiveView === 'eng' && reading?.english && (
               <>
-                <div className={`flex-1 overflow-y-auto overscroll-contain p-4 md:p-6 space-y-4 no-scrollbar text-lg italic leading-relaxed ${isDarkMode ? 'text-stone-400' : 'text-stone-650'}`}>
+                <div ref={scrollContainerRef} onScroll={handleScroll} className={`flex-1 overflow-y-auto overscroll-contain p-4 md:p-6 space-y-4 no-scrollbar text-lg italic leading-relaxed ${isDarkMode ? 'text-stone-400' : 'text-stone-650'}`}>
                   {(reading.english || '').split('\n\n').filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}
                 </div>
                 <div className={`shrink-0 flex items-center justify-between p-3 border-t ${isDarkMode ? 'border-stone-800' : 'border-stone-100'}`}>
@@ -266,7 +290,7 @@ export default function ReadingTab({ isActive, isDarkMode, activeEpisode, handle
 
             {effectiveActiveView === 'focus' && Array.isArray(reading?.focus) && (
               <>
-                <div className="flex-1 overflow-y-auto overscroll-contain p-4 md:p-6 space-y-6 no-scrollbar text-lg">
+                <div ref={scrollContainerRef} onScroll={handleScroll} className="flex-1 overflow-y-auto overscroll-contain p-4 md:p-6 space-y-6 no-scrollbar text-lg">
                   {reading.focus.map((item, idx) => (
                     <div key={idx}>
                       <span className={`font-normal ${config.fontClass || ''} ${config.scriptStyles?.vocabTerm || 'text-lg md:text-xl font-semibold'} ${isDarkMode ? 'text-stone-100' : 'text-stone-900'}`}>{idx + 1}. {item.word}</span>
