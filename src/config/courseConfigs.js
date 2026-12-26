@@ -179,7 +179,7 @@ TASKS:
         hasStories: false,
         hasReading: true,
         hasTestTab: false,
-        hasSweepTab: false,
+        hasSweepTab: true,
         ttsSystemInstruction: SHARED_TTS_PROMPT + "\n\nCRITICAL INSTRUCTION: When speaking Portuguese, use a strict European Portuguese (pt-PT) accent and phonology.",
         promptSystemInstruction: `You are an expert European Portuguese curriculum designer. Generate a highly structured lesson.
         
@@ -193,7 +193,8 @@ TASKS:
 2. 'focus': Items for the 5 target words from the reading, PLUS 1 to 5 items for grammar, nuance, or review (up to 10 items total). Treat every single explanation as a separate item.
 3. 'drills': EXACTLY 5 objects (one per target vocabulary word). Each MUST have EXACTLY 5 example sentences in PT/EN. Review and grammar items are practiced inside these sentences (see rule 3), not as separate drill entries.
 4. 'quiz': EXACTLY 15 questions testing the reading, the target words, the review/grammar items, and past context. Use '_____' (5 underscores) for the blank.
-5. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Use STRICT abbreviations for 'pos' (e.g., 'n', 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
+5. 'sweep': Create EXACTLY 15 diagnostic sweep sentences targeting older vocabulary from the KNOWN VOCABULARY that have NOT appeared in the recent context (past 5-10 lessons). Each item must test a specific older word and include the target word ('word'), the sentence in Portuguese ('portuguese'), and its English translation ('english').
+6. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Use STRICT abbreviations for 'pos' (e.g., 'n', 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
 
         promptOutputFormat: {
           title: "Lesson Title",
@@ -219,6 +220,13 @@ TASKS:
               distractors: ["wrong1", "wrong2", "wrong3"]
             }
           ],
+          sweep: [
+            {
+              word: "target word",
+              portuguese: "Sentence in Portuguese",
+              english: "English translation"
+            }
+          ],
           newLemmas: [
             { portuguese: "...", english: "...", pos: "n" }
           ]
@@ -240,7 +248,7 @@ TASKS:
         hasStories: false,
         hasReading: true,
         hasTestTab: false,
-        hasSweepTab: false,
+        hasSweepTab: true,
         ttsSystemInstruction: SHARED_TTS_PROMPT,
         promptSystemInstruction: `You are an expert Romanian curriculum designer. Generate a highly structured lesson.
         
@@ -254,7 +262,8 @@ TASKS:
 2. 'focus': Items for the 5 target words from the reading, PLUS 1 to 5 items for grammar, nuance, or review (up to 10 items total). Treat every single explanation as a separate item.
 3. 'drills': EXACTLY 5 objects (one per target vocabulary word). Each MUST have EXACTLY 5 example sentences in RO/EN. Review and grammar items are practiced inside these sentences (see rule 3), not as separate drill entries.
 4. 'quiz': EXACTLY 15 questions testing the reading, the target words, the review/grammar items, and past context. Use '_____' (5 underscores) for the blank.
-5. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Use STRICT abbreviations for 'pos' (e.g., 'n', 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
+5. 'sweep': Create EXACTLY 15 diagnostic sweep sentences targeting older vocabulary from the KNOWN VOCABULARY that have NOT appeared in the recent context (past 5-10 lessons). Each item must test a specific older word and include the target word ('word'), the sentence in Romanian ('romanian'), and its English translation ('english').
+6. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Use STRICT abbreviations for 'pos' (e.g., 'n', 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
 
         promptOutputFormat: {
           title: "Lesson Title",
@@ -280,6 +289,13 @@ TASKS:
               distractors: ["wrong1", "wrong2", "wrong3"]
             }
           ],
+          sweep: [
+            {
+              word: "target word",
+              romanian: "Sentence in Romanian",
+              english: "English translation"
+            }
+          ],
           newLemmas: [
             { romanian: "...", english: "...", pos: "n" }
           ]
@@ -301,7 +317,7 @@ TASKS:
         hasStories: false,
         hasReading: true,
         hasTestTab: false,
-        hasSweepTab: false,
+        hasSweepTab: true,
         ttsSystemInstruction: SHARED_TTS_PROMPT,
         promptSystemInstruction: `You are an expert Russian curriculum designer. Generate a highly structured lesson.
         
@@ -315,7 +331,8 @@ TASKS:
 2. 'focus': Items for the 5 target words from the reading, PLUS 1 to 5 items for grammar, nuance, or review (up to 10 items total). Treat every single explanation as a separate item.
 3. 'drills': EXACTLY 5 objects (one per target vocabulary word). Each MUST have EXACTLY 5 example sentences in RU/EN. Review and grammar items are practiced inside these sentences (see rule 3), not as separate drill entries.
 4. 'quiz': EXACTLY 15 questions testing the reading, the target words, the review/grammar items, and past context. Use '_____' (5 underscores) for the blank.
-5. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Use STRICT abbreviations for 'pos' (e.g., 'n', 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
+5. 'sweep': Create EXACTLY 15 diagnostic sweep sentences targeting older vocabulary from the KNOWN VOCABULARY that have NOT appeared in the recent context (past 5-10 lessons). Each item must test a specific older word and include the target word ('word'), the sentence in Russian ('russian'), and its English translation ('english').
+6. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Use STRICT abbreviations for 'pos' (e.g., 'n', 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
 
         promptOutputFormat: {
           title: "Lesson Title",
@@ -341,6 +358,13 @@ TASKS:
               distractors: ["wrong1", "wrong2", "wrong3"]
             }
           ],
+          sweep: [
+            {
+              word: "target word",
+              russian: "Sentence in Russian",
+              english: "English translation"
+            }
+          ],
           newLemmas: [
             { russian: "...", english: "...", pos: "n" }
           ]
@@ -362,7 +386,7 @@ TASKS:
         hasStories: false,
         hasReading: true,
         hasTestTab: false,
-        hasSweepTab: false,
+        hasSweepTab: true,
         ttsSystemInstruction: SHARED_TTS_PROMPT,
         promptSystemInstruction: `You are an expert Norwegian curriculum designer. Generate a highly structured lesson.
         
@@ -376,7 +400,8 @@ TASKS:
 2. 'focus': Items for the 5 target words from the reading, PLUS 1 to 5 items for grammar, nuance, or review (up to 10 items total). Treat every single explanation as a separate item.
 3. 'drills': EXACTLY 5 objects (one per target vocabulary word). Each MUST have EXACTLY 5 example sentences in NO/EN. Review and grammar items are practiced inside these sentences (see rule 3), not as separate drill entries.
 4. 'quiz': EXACTLY 15 questions testing the reading, the target words, the review/grammar items, and past context. Use '_____' (5 underscores) for the blank.
-5. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Provide clean base lemmas without articles or infinitive markers (e.g., 'matvare', 'dør', 'uke', 'sove', 'gå', 'kjøpe'). Use 'nf' as the 'pos' tag for feminine nouns, and standard abbreviations for other parts of speech (e.g., 'n', 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
+5. 'sweep': Create EXACTLY 15 diagnostic sweep sentences targeting older vocabulary from the KNOWN VOCABULARY that have NOT appeared in the recent context (past 5-10 lessons). Each item must test a specific older word and include the target word ('word'), the sentence in Norwegian ('norwegian'), and its English translation ('english').
+6. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Provide clean base lemmas without articles or infinitive markers (e.g., 'matvare', 'dør', 'uke', 'sove', 'gå', 'kjøpe'). Use 'nf' as the 'pos' tag for feminine nouns, and standard abbreviations for other parts of speech (e.g., 'n', 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
 
         promptOutputFormat: {
           title: "Lesson Title",
@@ -402,6 +427,13 @@ TASKS:
               distractors: ["wrong1", "wrong2", "wrong3"]
             }
           ],
+          sweep: [
+            {
+              word: "target word",
+              norwegian: "Sentence in Norwegian",
+              english: "English translation"
+            }
+          ],
           newLemmas: [
             { norwegian: "...", english: "...", pos: "n" }
           ]
@@ -423,7 +455,7 @@ TASKS:
         hasStories: false,
         hasReading: true,
         hasTestTab: false,
-        hasSweepTab: false,
+        hasSweepTab: true,
         ttsSystemInstruction: SHARED_TTS_PROMPT,
         promptSystemInstruction: `You are an expert Dutch curriculum designer. Generate a highly structured lesson.
         
@@ -437,7 +469,8 @@ TASKS:
 2. 'focus': Items for the 5 target words from the reading, PLUS 1 to 5 items for grammar, nuance, or review (up to 10 items total). Treat every single explanation as a separate item.
 3. 'drills': EXACTLY 5 objects (one per target vocabulary word). Each MUST have EXACTLY 5 example sentences in NL/EN. Review and grammar items are practiced inside these sentences (see rule 3), not as separate drill entries.
 4. 'quiz': EXACTLY 15 questions testing the reading, the target words, the review/grammar items, and past context. Use '_____' (5 underscores) for the blank.
-5. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Provide clean base lemmas without articles (e.g., 'man', 'huis', 'nevel'). Use STRICT abbreviations for 'pos' (e.g., 'n', 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
+5. 'sweep': Create EXACTLY 15 diagnostic sweep sentences targeting older vocabulary from the KNOWN VOCABULARY that have NOT appeared in the recent context (past 5-10 lessons). Each item must test a specific older word and include the target word ('word'), the sentence in Dutch ('dutch'), and its English translation ('english').
+6. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Provide clean base lemmas without articles (e.g., 'man', 'huis', 'nevel'). Use STRICT abbreviations for 'pos' (e.g., 'n', 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
 
         promptOutputFormat: {
           title: "Lesson Title",
@@ -463,6 +496,13 @@ TASKS:
               distractors: ["wrong1", "wrong2", "wrong3"]
             }
           ],
+          sweep: [
+            {
+              word: "target word",
+              dutch: "Sentence in Dutch",
+              english: "English translation"
+            }
+          ],
           newLemmas: [
             { dutch: "...", english: "...", pos: "n" }
           ]
@@ -484,7 +524,7 @@ TASKS:
         hasStories: false,
         hasReading: true,
         hasTestTab: false,
-        hasSweepTab: false,
+        hasSweepTab: true,
         ttsSystemInstruction: SHARED_TTS_PROMPT + "\n\nCRITICAL INSTRUCTION: When speaking French, use standard metropolitan French pronunciation.",
         promptSystemInstruction: `You are an expert French curriculum designer. Generate a highly structured lesson.
         
@@ -498,7 +538,8 @@ TASKS:
 2. 'focus': Items for the 5 target words from the reading, PLUS 1 to 5 items for grammar, nuance, or review (up to 10 items total). Treat every single explanation as a separate item.
 3. 'drills': EXACTLY 5 objects (one per target vocabulary word). Each MUST have EXACTLY 5 example sentences in FR/EN. Review and grammar items are practiced inside these sentences (see rule 3), not as separate drill entries.
 4. 'quiz': EXACTLY 15 questions testing the reading, the target words, the review/grammar items, and past context. Use '_____' (5 underscores) for the blank.
-5. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Provide clean base lemmas without articles or infinitive markers (e.g., 'homme', 'femme', 'maison', 'dormir', 'aller', 'acheter'). Use 'nm' for masculine nouns, 'nf' for feminine nouns, and standard abbreviations for other parts of speech (e.g., 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
+5. 'sweep': Create EXACTLY 15 diagnostic sweep sentences targeting older vocabulary from the KNOWN VOCABULARY that have NOT appeared in the recent context (past 5-10 lessons). Each item must test a specific older word and include the target word ('word'), the sentence in French ('french'), and its English translation ('english').
+6. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Provide clean base lemmas without articles or infinitive markers (e.g., 'homme', 'femme', 'maison', 'dormir', 'aller', 'acheter'). Use 'nm' for masculine nouns, 'nf' for feminine nouns, and standard abbreviations for other parts of speech (e.g., 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
 
         promptOutputFormat: {
           title: "Lesson Title",
@@ -524,6 +565,13 @@ TASKS:
               distractors: ["wrong1", "wrong2", "wrong3"]
             }
           ],
+          sweep: [
+            {
+              word: "target word",
+              french: "Sentence in French",
+              english: "English translation"
+            }
+          ],
           newLemmas: [
             { french: "...", english: "...", pos: "nm" }
           ]
@@ -545,7 +593,7 @@ TASKS:
         hasStories: false,
         hasReading: true,
         hasTestTab: false,
-        hasSweepTab: false,
+        hasSweepTab: true,
         ttsSystemInstruction: SHARED_TTS_PROMPT + "\n\nCRITICAL INSTRUCTION: When speaking German, use standard Hochdeutsch pronunciation.",
         promptSystemInstruction: `You are an expert German curriculum designer. Generate a highly structured lesson.
         
@@ -559,7 +607,8 @@ TASKS:
 2. 'focus': Items for the 5 target words from the reading, PLUS 1 to 5 items for grammar, nuance, or review (up to 10 items total). Treat every single explanation as a separate item.
 3. 'drills': EXACTLY 5 objects (one per target vocabulary word). Each MUST have EXACTLY 5 example sentences in DE/EN. Review and grammar items are practiced inside these sentences (see rule 3), not as separate drill entries.
 4. 'quiz': EXACTLY 15 questions testing the reading, the target words, the review/grammar items, and past context. Use '_____' (5 underscores) for the blank.
-5. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Provide clean base lemmas without articles or infinitive markers (e.g., 'Mann', 'Frau', 'Haus', 'schlafen', 'gehen', 'kaufen'). Use 'nm' for masculine nouns (der), 'nf' for feminine nouns (die), 'nn' for neuter nouns (das), and standard abbreviations for other parts of speech (e.g., 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
+5. 'sweep': Create EXACTLY 15 diagnostic sweep sentences targeting older vocabulary from the KNOWN VOCABULARY that have NOT appeared in the recent context (past 5-10 lessons). Each item must test a specific older word and include the target word ('word'), the sentence in German ('german'), and its English translation ('english').
+6. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Provide clean base lemmas without articles or infinitive markers (e.g., 'Mann', 'Frau', 'Haus', 'schlafen', 'gehen', 'kaufen'). Use 'nm' for masculine nouns (der), 'nf' for feminine nouns (die), 'nn' for neuter nouns (das), and standard abbreviations for other parts of speech (e.g., 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
 
         promptOutputFormat: {
           title: "Lesson Title",
@@ -585,6 +634,13 @@ TASKS:
               distractors: ["wrong1", "wrong2", "wrong3"]
             }
           ],
+          sweep: [
+            {
+              word: "target word",
+              german: "Sentence in German",
+              english: "English translation"
+            }
+          ],
           newLemmas: [
             { german: "...", english: "...", pos: "nm" }
           ]
@@ -606,7 +662,7 @@ TASKS:
         hasStories: false,
         hasReading: true,
         hasTestTab: false,
-        hasSweepTab: false,
+        hasSweepTab: true,
         ttsSystemInstruction: SHARED_TTS_PROMPT + "\n\nCRITICAL INSTRUCTION: When speaking Italian, use standard Italian pronunciation.",
         promptSystemInstruction: `You are an expert Italian curriculum designer. Generate a highly structured lesson.
         
@@ -620,7 +676,8 @@ TASKS:
 2. 'focus': Items for the 5 target words from the reading, PLUS 1 to 5 items for grammar, nuance, or review (up to 10 items total). Treat every single explanation as a separate item.
 3. 'drills': EXACTLY 5 objects (one per target vocabulary word). Each MUST have EXACTLY 5 example sentences in IT/EN. Review and grammar items are practiced inside these sentences (see rule 3), not as separate drill entries.
 4. 'quiz': EXACTLY 15 questions testing the reading, the target words, the review/grammar items, and past context. Use '_____' (5 underscores) for the blank.
-5. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Provide clean base lemmas without articles or infinitive markers (e.g., 'uomo', 'donna', 'casa', 'dormire', 'andare', 'comprare'). Use 'nm' for masculine nouns, 'nf' for feminine nouns, and standard abbreviations for other parts of speech (e.g., 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
+5. 'sweep': Create EXACTLY 15 diagnostic sweep sentences targeting older vocabulary from the KNOWN VOCABULARY that have NOT appeared in the recent context (past 5-10 lessons). Each item must test a specific older word and include the target word ('word'), the sentence in Italian ('italian'), and its English translation ('english').
+6. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Provide clean base lemmas without articles or infinitive markers (e.g., 'uomo', 'donna', 'casa', 'dormire', 'andare', 'comprare'). Use 'nm' for masculine nouns, 'nf' for feminine nouns, and standard abbreviations for other parts of speech (e.g., 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
 
         promptOutputFormat: {
           title: "Lesson Title",
@@ -646,6 +703,13 @@ TASKS:
               distractors: ["wrong1", "wrong2", "wrong3"]
             }
           ],
+          sweep: [
+            {
+              word: "target word",
+              italian: "Sentence in Italian",
+              english: "English translation"
+            }
+          ],
           newLemmas: [
             { italian: "...", english: "...", pos: "nm" }
           ]
@@ -667,7 +731,7 @@ TASKS:
         hasStories: false,
         hasReading: true,
         hasTestTab: false,
-        hasSweepTab: false,
+        hasSweepTab: true,
         ttsSystemInstruction: SHARED_TTS_PROMPT,
         promptSystemInstruction: `You are an expert Modern Greek curriculum designer. Generate a highly structured lesson.
         
@@ -681,7 +745,8 @@ TASKS:
 2. 'focus': Items for the 5 target words from the reading, PLUS 1 to 5 items for grammar, nuance, or review (up to 10 items total). Treat every single explanation as a separate item.
 3. 'drills': EXACTLY 5 objects (one per target vocabulary word). Each MUST have EXACTLY 5 example sentences in EL/EN. Review and grammar items are practiced inside these sentences (see rule 3), not as separate drill entries.
 4. 'quiz': EXACTLY 15 questions testing the reading, the target words, the review/grammar items, and past context. Use '_____' (5 underscores) for the blank.
-5. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Use STRICT abbreviations for 'pos' (e.g., 'n', 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
+5. 'sweep': Create EXACTLY 15 diagnostic sweep sentences targeting older vocabulary from the KNOWN VOCABULARY that have NOT appeared in the recent context (past 5-10 lessons). Each item must test a specific older word and include the target word ('word'), the sentence in Modern Greek ('greek'), and its English translation ('english').
+6. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Use STRICT abbreviations for 'pos' (e.g., 'n', 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
 
         promptOutputFormat: {
           title: "Lesson Title",
@@ -705,6 +770,13 @@ TASKS:
               englishHint: "English hint",
               answer: "answer",
               distractors: ["wrong1", "wrong2", "wrong3"]
+            }
+          ],
+          sweep: [
+            {
+              word: "target word",
+              greek: "Sentence in Modern Greek",
+              english: "English translation"
             }
           ],
           newLemmas: [
@@ -843,7 +915,7 @@ TASKS:
         hasStories: false,
         hasReading: true,
         hasTestTab: false,
-        hasSweepTab: false,
+        hasSweepTab: true,
         ttsSystemInstruction: SHARED_TTS_PROMPT + "\n\nCRITICAL INSTRUCTION: When speaking Japanese, use standard Japanese (Hyōjungo) pronunciation.",
         promptSystemInstruction: `You are an expert Japanese curriculum designer. Generate a highly structured lesson.
         
@@ -851,14 +923,15 @@ CRITICAL RULES:
 1. Present EXACTLY 5 target vocabulary words to teach and drill. If the user requests specific words (including reviewing existing vocabulary), honor that request so there are always EXACTLY 5 target vocabulary words in total.
 2. The 'focus' section MUST contain the 5 target vocabulary words, PLUS 1 to 5 items for grammar rules, nuance, or review (up to 10 items total). Treat every single explanation as a separate item.
 3. DRILL STRUCTURE: Create EXACTLY 5 drill objects — one per target vocabulary word. Review and grammar focus items do NOT get their own drill entry. Instead, weave them into the example sentences of the target-word drills: each review/grammar item must appear in at least one example sentence, naturally paired with the target word being drilled.
-4. ROMAJI CONVENTION: For all 'romaji' fields (drills, examples, and 'newLemmas'), ALWAYS use Modified Hepburn romanization with macrons for long vowels (ā, ī, ū, ē, ō — e.g., 'kyō', 'shūmatsu', 'kauntā', 'kōhī', 'tēburu'). NEVER use 'ou', 'uu', or 'aa' for long vowels (keep 'ei' as 'ei', native 'ii' as 'ii', and verb endings like 'omou'/'mayou' as '-ou'). Write づ as 'zu' (not 'dzu'), and use an apostrophe after syllabic ん before vowels or y (e.g., 'fun'iki', 'furuhon'ichi').
+4. ROMAJI CONVENTION: For all 'romaji' fields (drills, examples, sweep, and 'newLemmas'), ALWAYS use Modified Hepburn romanization with macrons for long vowels (ā, ī, ū, ē, ō — e.g., 'kyō', 'shūmatsu', 'kauntā', 'kōhī', 'tēburu'). NEVER use 'ou', 'uu', or 'aa' for long vowels (keep 'ei' as 'ei', native 'ii' as 'ii', and verb endings like 'omou'/'mayou' as '-ou'). Write づ as 'zu' (not 'dzu'), and use an apostrophe after syllabic ん before vowels or y (e.g., 'fun'iki', 'furuhon'ichi').
 
 TASKS:
 1. 'reading': A passage in Japanese (Kanji/Kana), English translation, and target-language definitions for the target vocabulary words. Adjust difficulty and length naturally based on the known vocabulary context.
 2. 'focus': Items for the 5 target words from the reading, PLUS 1 to 5 items for grammar, nuance, or review (up to 10 items total). Treat every single explanation as a separate item.
 3. 'drills': EXACTLY 5 objects (one per target vocabulary word). Each MUST have EXACTLY 5 example sentences in Japanese (Kanji/Kana), Rōmaji, and English. Review and grammar items are practiced inside these sentences (see rule 3), not as separate drill entries.
 4. 'quiz': EXACTLY 15 questions testing the reading, the target words, the review/grammar items, and past context. Use '_____' (5 underscores) for the blank.
-5. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Use STRICT abbreviations for 'pos' (e.g., 'n', 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
+5. 'sweep': Create EXACTLY 15 diagnostic sweep sentences targeting older vocabulary from the KNOWN VOCABULARY that have NOT appeared in the recent context (past 5-10 lessons). Each item must test a specific older word and include the target word ('word'), the Japanese sentence in Kanji/Kana ('japanese'), its Modified Hepburn romanization ('romaji'), and its English translation ('english').
+6. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Use STRICT abbreviations for 'pos' (e.g., 'n', 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
 
         promptOutputFormat: {
           title: "Lesson Title",
@@ -885,6 +958,14 @@ TASKS:
               distractors: ["wrong1", "wrong2", "wrong3"]
             }
           ],
+          sweep: [
+            {
+              word: "target word",
+              japanese: "Sentence in Japanese (Kanji/Kana)",
+              romaji: "Modified Hepburn romaji",
+              english: "English translation"
+            }
+          ],
           newLemmas: [
             { japanese: "...", romaji: "...", english: "...", pos: "n" }
           ]
@@ -905,7 +986,7 @@ TASKS:
         hasStories: false,
         hasReading: true,
         hasTestTab: false,
-        hasSweepTab: false,
+        hasSweepTab: true,
         ttsLanguageCode: 'ro-RO',
         ttsPromptTemplate: 'Read the following with a Classical Latin accent',
         ttsSystemInstruction: SHARED_TTS_PROMPT + "\n\nCRITICAL INSTRUCTION: When speaking Latin, use Classical Latin pronunciation.",
@@ -921,7 +1002,8 @@ TASKS:
 2. 'focus': Items for the 5 target words from the reading, PLUS 1 to 5 items for grammar, nuance, or review (up to 10 items total). Treat every single explanation as a separate item.
 3. 'drills': EXACTLY 5 objects (one per target vocabulary word). Each MUST have EXACTLY 5 example sentences in LA/EN. Review and grammar items are practiced inside these sentences (see rule 3), not as separate drill entries.
 4. 'quiz': EXACTLY 15 questions testing the reading, the target words, the review/grammar items, and past context. Use '_____' (5 underscores) for the blank.
-5. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Use STRICT abbreviations for 'pos' (e.g., 'n', 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
+5. 'sweep': Create EXACTLY 15 diagnostic sweep sentences targeting older vocabulary from the KNOWN VOCABULARY that have NOT appeared in the recent context (past 5-10 lessons). Each item must test a specific older word and include the target word ('word'), the sentence in Classical Latin with macrons ('latin'), and its English translation ('english').
+6. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Use STRICT abbreviations for 'pos' (e.g., 'n', 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
 
         promptOutputFormat: {
           title: "Lesson Title",
@@ -947,6 +1029,13 @@ TASKS:
               distractors: ["wrong1", "wrong2", "wrong3"]
             }
           ],
+          sweep: [
+            {
+              word: "target word",
+              latin: "Sentence in Classical Latin",
+              english: "English translation"
+            }
+          ],
           newLemmas: [
             { latin: "...", english: "...", pos: "n" }
           ]
@@ -968,7 +1057,7 @@ TASKS:
         hasStories: false,
         hasReading: true,
         hasTestTab: false,
-        hasSweepTab: false,
+        hasSweepTab: true,
         ttsSystemInstruction: SHARED_TTS_PROMPT + "\n\nCRITICAL INSTRUCTION: When speaking Spanish, use standard European Spanish (Castilian) pronunciation.",
         promptSystemInstruction: `You are an expert Spanish curriculum designer. Generate a highly structured lesson.
         
@@ -982,7 +1071,8 @@ TASKS:
 2. 'focus': Items for the 5 target words from the reading, PLUS 1 to 5 items for grammar, nuance, or review (up to 10 items total). Treat every single explanation as a separate item.
 3. 'drills': EXACTLY 5 objects (one per target vocabulary word). Each MUST have EXACTLY 5 example sentences in ES/EN. Review and grammar items are practiced inside these sentences (see rule 3), not as separate drill entries.
 4. 'quiz': EXACTLY 15 questions testing the reading, the target words, the review/grammar items, and past context. Use '_____' (5 underscores) for the blank.
-5. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Provide clean base lemmas without articles or infinitive markers (e.g., 'hombre', 'mujer', 'casa', 'dormir', 'ir', 'comprar'). Use 'nm' for masculine nouns, 'nf' for feminine nouns, and standard abbreviations for other parts of speech (e.g., 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
+5. 'sweep': Create EXACTLY 15 diagnostic sweep sentences targeting older vocabulary from the KNOWN VOCABULARY that have NOT appeared in the recent context (past 5-10 lessons). Each item must test a specific older word and include the target word ('word'), the sentence in Spanish ('spanish'), and its English translation ('english').
+6. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Provide clean base lemmas without articles or infinitive markers (e.g., 'hombre', 'mujer', 'casa', 'dormir', 'ir', 'comprar'). Use 'nm' for masculine nouns, 'nf' for feminine nouns, and standard abbreviations for other parts of speech (e.g., 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
 
         promptOutputFormat: {
           title: "Lesson Title",
@@ -1006,6 +1096,13 @@ TASKS:
               englishHint: "English hint",
               answer: "answer",
               distractors: ["wrong1", "wrong2", "wrong3"]
+            }
+          ],
+          sweep: [
+            {
+              word: "target word",
+              spanish: "Sentence in Spanish",
+              english: "English translation"
             }
           ],
           newLemmas: [
