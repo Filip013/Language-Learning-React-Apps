@@ -327,10 +327,13 @@ export default function Home() {
                 </div>
                 <h2 className="text-base sm:text-lg font-bold text-stone-800 dark:text-zinc-100">{course.name}</h2>
             </div>
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                 {course.id === rotationState.focusId && (
-                    <span className="bg-stone-100 dark:bg-zinc-800 text-[9px] font-black uppercase tracking-widest text-stone-500 dark:text-zinc-400 px-2 py-1 rounded-md hidden sm:block">
-                        Focus {Math.min(rotationState.currentNetCount + 1, LESSONS_PER_ROTATION)}/{LESSONS_PER_ROTATION}
+                    <span
+                        title="Focus lesson progress"
+                        className="bg-amber-100 dark:bg-amber-900/40 border border-amber-200 dark:border-amber-800/60 text-[10px] font-black tracking-wider text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded-md tabular-nums whitespace-nowrap"
+                    >
+                        {Math.min(rotationState.currentNetCount + 1, LESSONS_PER_ROTATION)}/{LESSONS_PER_ROTATION}
                     </span>
                 )}
                 <span className="text-stone-300 dark:text-zinc-600 font-bold group-hover:translate-x-1 group-hover:text-stone-500 dark:group-hover:text-zinc-400 transition-all">&rarr;</span>
