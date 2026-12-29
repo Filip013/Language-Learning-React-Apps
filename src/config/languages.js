@@ -1,23 +1,23 @@
 // src/config/languages.js
 
 export const LANGUAGES = [
-    { name: 'English', code: 'en-US', flag: '🇬🇧' },
-    { name: 'French', code: 'fr-FR', flag: '🇫🇷' },
-    { name: 'German', code: 'de-DE', flag: '🇩🇪' },
-    { name: 'Spanish', code: 'es-ES', flag: '🇪🇸' },
-    { name: 'Italian', code: 'it-IT', flag: '🇮🇹' },
-    { name: 'Portuguese', code: 'pt-PT', flag: '🇵🇹' },
-    { name: 'Dutch', code: 'nl-NL', flag: '🇳🇱' },
+    { name: 'Hungarian', code: 'hu-HU', flag: '🇭🇺' },
+    { name: 'Chinese (Traditional)', code: 'zh-TW', flag: '🇹🇼' },
     { name: 'Norwegian', code: 'no-NO', flag: '🇳🇴' },
+    { name: 'Dutch', code: 'nl-NL', flag: '🇳🇱' },
+    { name: 'German', code: 'de-DE', flag: '🇩🇪' },
+    { name: 'French', code: 'fr-FR', flag: '🇫🇷' },
+    { name: 'Italian', code: 'it-IT', flag: '🇮🇹' },
+    { name: 'Spanish', code: 'es-ES', flag: '🇪🇸' },
+    { name: 'Portuguese', code: 'pt-PT', flag: '🇵🇹' },
     { name: 'Romanian', code: 'ro-RO', flag: '🇷🇴' },
     { name: 'Russian', code: 'ru-RU', flag: '🇷🇺' },
-    { name: 'Serbian', code: 'sr-RS', flag: '🇷🇸' },
     { name: 'Greek', code: 'el-GR', flag: '🇬🇷' },
-    { name: 'Hungarian', code: 'hu-HU', flag: '🇭🇺' },
-    { name: 'Chinese (Traditional)', code: 'zh-TW', flag: '🇹🇼' }, 
     { name: 'Japanese', code: 'ja-JP', flag: '🇯🇵' },
     { name: 'Latin', code: 'la', flag: '🏛️' },
-    { name: 'Ancient Greek', code: 'grc', flag: '📜' }
+    { name: 'Ancient Greek', code: 'grc', flag: '📜' },
+    { name: 'English', code: 'en-US', flag: '🇬🇧' },
+    { name: 'Serbian', code: 'sr-RS', flag: '🇷🇸' }
 ];
 
 export const LEVELS = [

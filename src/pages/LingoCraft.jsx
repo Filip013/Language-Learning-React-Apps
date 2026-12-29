@@ -137,6 +137,49 @@ export default function LingoCraft() {
         } catch (e) { console.error(e) }
     };
 
+    const langTypeaheadRef = useRef({ buffer: '', timer: null });
+
+    useEffect(() => () => {
+        if (langTypeaheadRef.current.timer) clearTimeout(langTypeaheadRef.current.timer);
+    }, []);
+
+    const handleLanguageKeyDown = useCallback((e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || !/[a-zA-Z]/.test(e.key)) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        const key = e.key.toLowerCase();
+        const state = langTypeaheadRef.current;
+        if (state.timer) clearTimeout(state.timer);
+
+        const nextBuffer = state.buffer + key;
+        state.buffer = nextBuffer;
+        state.timer = setTimeout(() => {
+            state.buffer = '';
+            state.timer = null;
+        }, 500);
+
+        const isRepeatedSingleChar = nextBuffer.length > 1 && nextBuffer.split('').every(ch => ch === key);
+        const searchPrefix = isRepeatedSingleChar ? key : nextBuffer;
+
+        const matches = LANGUAGES.filter(l => l.name.toLowerCase().startsWith(searchPrefix));
+        if (matches.length === 0) {
+            const singleMatches = LANGUAGES.filter(l => l.name.toLowerCase().startsWith(key));
+            if (singleMatches.length === 0) return;
+            state.buffer = key;
+            const currentIdx = singleMatches.findIndex(l => l.name === selectedLanguage);
+            handlePrefChange('language', singleMatches[(currentIdx + 1) % singleMatches.length].name);
+            return;
+        }
+
+        const currentIdx = matches.findIndex(l => l.name === selectedLanguage);
+        const shouldCycle = searchPrefix.length === 1 || currentIdx === -1;
+        const nextLang = shouldCycle
+            ? matches[(currentIdx + 1) % matches.length]
+            : matches[currentIdx];
+        handlePrefChange('language', nextLang.name);
+    }, [selectedLanguage]);
+
     const handleGenerate = async (e, customWord = null) => {
         if (e) e.preventDefault();
         const queryWord = (customWord || word).trim();
@@ -371,8 +414,8 @@ export default function LingoCraft() {
                 return;
             }
 
-            // Exclude active input and textarea element interactions from capturing app navigation hotkeys
-            if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+            // Exclude active input, textarea, and select element interactions from capturing app navigation hotkeys
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
 
             const scrollContainer = cardRef.current?.querySelector('.overflow-y-auto');
 
@@ -522,6 +565,7 @@ export default function LingoCraft() {
                                 <select 
                                     value={selectedLanguage}
                                     onChange={(e) => handlePrefChange('language', e.target.value)}
+                                    onKeyDown={handleLanguageKeyDown}
                                     className={`flex-1 sm:min-w-[100px] px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all font-semibold text-xs sm:text-sm ${isDarkMode ? 'bg-zinc-950 border-zinc-700 text-zinc-200' : 'bg-white border-stone-200 text-stone-700'}`}
                                 >
                                     {LANGUAGES.map(l => <option key={l.code} value={l.name}>{l.flag} {l.name}</option>)}
@@ -577,6 +621,7 @@ export default function LingoCraft() {
                                 <select 
                                     value={selectedLanguage}
                                     onChange={(e) => handlePrefChange('language', e.target.value)}
+                                    onKeyDown={handleLanguageKeyDown}
                                     className={`flex-1 px-3 py-2 rounded-xl border text-xs font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${isDarkMode ? 'bg-zinc-950 border-zinc-700 text-zinc-200' : 'bg-white border-stone-200 text-stone-700'}`}
                                     tabIndex={2}
                                 >

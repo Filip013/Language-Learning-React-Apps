@@ -1,14 +1,18 @@
 // src/components/course/EpisodeTab.jsx
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
 import { Volume2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useSwipeable } from 'react-swipeable';
 import PlayButton from '../common/PlayButton';
+
+// Persist scroll positions per course/episode/sub-tab for the current app session
+const savedEpisodeScrollPositions = new Map();
 
 export default function EpisodeTab({ isActive, isDarkMode, activeEpisode, progressState, updateFirebase, handleSpeak, stopSpeak, config, onTabNext, onTabPrev }) {
   const [playingId, setPlayingId] = useState(null);
   const [activeView, setActiveView] = useState('');
   const [slideDirection, setSlideDirection] = useState('next');
   const cardRef = useRef(null);
+  const scrollContainerRef = useRef(null);
 
   const versions = useMemo(() => {
     if (!activeEpisode?.story) return [];
@@ -69,6 +73,23 @@ export default function EpisodeTab({ isActive, isDarkMode, activeEpisode, progre
   const currentIndex = versions.findIndex(v => v.id === activeView);
 
   const activeVersion = versions.find(v => v.id === activeView) || versions[0];
+  const scrollKey = `${config.dbAppId || config.id || ''}:${activeEpisode?.id || ''}:${activeView}`;
+
+  const saveCurrentScroll = useCallback(() => {
+    if (isActive && scrollContainerRef.current && activeView) {
+      savedEpisodeScrollPositions.set(scrollKey, scrollContainerRef.current.scrollTop);
+    }
+  }, [isActive, scrollKey, activeView]);
+
+  const handleScroll = useCallback((e) => {
+    if (!isActive || !activeView) return;
+    savedEpisodeScrollPositions.set(scrollKey, e.currentTarget.scrollTop);
+  }, [isActive, scrollKey, activeView]);
+
+  useLayoutEffect(() => {
+    if (!isActive || !activeView || !scrollContainerRef.current) return;
+    scrollContainerRef.current.scrollTop = savedEpisodeScrollPositions.get(scrollKey) || 0;
+  }, [scrollKey, isActive, activeView]);
 
   const playAudio = useCallback((id, text) => {
     if (playingId === id) { stopSpeak(); setPlayingId(null); return; }
@@ -79,21 +100,23 @@ export default function EpisodeTab({ isActive, isDarkMode, activeEpisode, progre
 
   const handleNext = useCallback(() => {
     if (currentIndex < versions.length - 1) {
+      saveCurrentScroll();
       setSlideDirection('next');
       setActiveView(versions[currentIndex + 1].id);
     } else if (onTabNext) {
       onTabNext();
     }
-  }, [currentIndex, versions, onTabNext]);
+  }, [currentIndex, versions, onTabNext, saveCurrentScroll]);
 
   const handlePrev = useCallback(() => {
     if (currentIndex > 0) {
+      saveCurrentScroll();
       setSlideDirection('prev');
       setActiveView(versions[currentIndex - 1].id);
     } else if (onTabPrev) {
       onTabPrev();
     }
-  }, [currentIndex, versions, onTabPrev]);
+  }, [currentIndex, versions, onTabPrev, saveCurrentScroll]);
 
   const swipeHandlers = useSwipeable({
     onSwipedLeft: handleNext,
@@ -171,6 +194,7 @@ export default function EpisodeTab({ isActive, isDarkMode, activeEpisode, progre
             <button 
               key={v.id} 
               onClick={() => {
+                saveCurrentScroll();
                 setSlideDirection(idx > currentIndex ? 'next' : 'prev');
                 setActiveView(v.id);
               }}
@@ -191,7 +215,7 @@ export default function EpisodeTab({ isActive, isDarkMode, activeEpisode, progre
           <div {...swipeHandlers} ref={setRefs} className="flex-1 min-h-0 relative touch-pan-y flex flex-col w-full">
             <div key={activeView} className={`absolute inset-0 flex flex-col animate-in fade-in duration-300 fill-mode-both ${slideDirection === 'next' ? 'slide-in-from-right-8' : 'slide-in-from-left-8'}`}>
               
-              <div className={`flex-1 overflow-y-auto overscroll-contain p-4 md:p-6 space-y-4 no-scrollbar ${activeVersion.fontClass} ${activeVersion.id !== 'english' && activeVersion.id !== config.transliterationKey ? (isDarkMode ? 'text-stone-100' : 'text-stone-800') : (isDarkMode ? 'text-stone-300' : 'text-stone-700')}`}>
+              <div ref={scrollContainerRef} onScroll={handleScroll} className={`flex-1 overflow-y-auto overscroll-contain p-4 md:p-6 space-y-4 no-scrollbar ${activeVersion.fontClass} ${activeVersion.id !== 'english' && activeVersion.id !== config.transliterationKey ? (isDarkMode ? 'text-stone-100' : 'text-stone-800') : (isDarkMode ? 'text-stone-300' : 'text-stone-700')}`}>
                 {activeVersion.text.split('\n\n').map((paragraph, idx) => <p key={idx}>{paragraph}</p>)}
               </div>
 
