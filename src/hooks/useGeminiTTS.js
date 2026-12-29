@@ -2,6 +2,23 @@
 import { useRef, useCallback } from 'react';
 
 const MAX_RETRIES = 4; // Initial try + 4 retries max
+const PROMPT_BY_LANGUAGE_CODE = {
+    'en-US': 'Read the following text aloud exactly as written',
+    'hu-HU': 'Olvasd fel a következő szöveget hangosan, pontosan úgy, ahogy le van írva',
+    'zh-TW': '請完全按照文字內容大聲朗讀以下文字',
+    'no-NO': 'Les følgende tekst høyt nøyaktig slik den står skrevet',
+    'nl-NL': 'Lees de volgende tekst hardop voor, precies zoals deze geschreven staat',
+    'de-DE': 'Lies den folgenden Text laut und genau so vor, wie er geschrieben steht',
+    'fr-FR': 'Lis le texte suivant à voix haute exactement tel qu’il est écrit',
+    'it-IT': 'Leggi ad alta voce il seguente testo esattamente come è scritto',
+    'es-ES': 'Lee el siguiente texto en voz alta exactamente como está escrito',
+    'pt-PT': 'Lê o seguinte texto em voz alta exatamente como está escrito',
+    'ro-RO': 'Citește următorul text cu voce tare exact așa cum este scris',
+    'ru-RU': 'Прочитай следующий текст вслух точно так, как он написан',
+    'el-GR': 'Διάβασε το παρακάτω κείμενο δυνατά ακριβώς όπως είναι γραμμένο',
+    'ja-JP': '次の文章を書かれている通りに声に出して読んでください',
+    'sr-RS': 'Прочитај следећи текст наглас тачно онако како је написан'
+};
 const ENGLISH_TTS_SYSTEM_INSTRUCTION = `You are a professional AI voice actor. Your ONLY job is to read the exact English script provided by the user aloud in natural, native English.
 
 CRITICAL RULES:
@@ -444,11 +461,14 @@ export function useGeminiTTS(systemInstruction, ttsOptions = {}) {
                     currentTurnInterrupted.current = false;
                     currentTurnAudioDuration.current = 0;
 
+                    const localizedPrefix = nextItem.languageCode ? PROMPT_BY_LANGUAGE_CODE[nextItem.languageCode] : null;
                     const promptText = nextItem.promptTemplate
                         ? `${nextItem.promptTemplate}: "${nextItem.text}"`
-                        : (nextItem.language 
-                            ? `Read the following ${nextItem.language} text aloud exactly as written: "${nextItem.text}"`
-                            : `Read the following text aloud exactly as written: "${nextItem.text}"`);
+                        : (localizedPrefix
+                            ? `${localizedPrefix}: "${nextItem.text}"`
+                            : (nextItem.language 
+                                ? `Read the following ${nextItem.language} text aloud exactly as written: "${nextItem.text}"`
+                                : `Read the following text aloud exactly as written: "${nextItem.text}"`));
 
                     const clientMsg = JSON.stringify({
                         clientContent: {

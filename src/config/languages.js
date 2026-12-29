@@ -296,6 +296,8 @@ CRITICAL RULES:
         prompt += `\n\nCRITICAL INSTRUCTION: When speaking Latin, use Classical Latin pronunciation.`;
     } else if (name === 'Ancient Greek') {
         prompt += `\n\nCRITICAL INSTRUCTION: When the text is Ancient Greek (including its Latinized transliteration), read it using restored Classical pronunciation, maintaining proper vowel lengths, diphthongs, and pitch accents. When the text is English, read it in English.`;
+    } else if (name === 'Hungarian') {
+        prompt += `\n\nCRITICAL INSTRUCTION: When speaking Hungarian, use standard Hungarian pronunciation and orthography (e.g., 'c' = /ts/, 's' = /ʃ/, 'sz' = /s/).`;
     }
 
     return prompt;

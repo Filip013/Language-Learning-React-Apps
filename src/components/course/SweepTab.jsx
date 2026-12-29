@@ -56,7 +56,7 @@ export default function SweepTab({ isActive, isDarkMode, activeEpisode, progress
     : (item?.word || '');
   const textToRead = item
     ? [
-        spokenWord ? `${spokenWord}. ${targetSentence}` : targetSentence,
+        spokenWord ? `${spokenWord}: ${targetSentence}` : targetSentence,
         { text: item.english, languageCode: 'en-US' },
         targetSentence
       ]

@@ -127,7 +127,7 @@ CRITICAL RULES:
         hasTestTab: true,
         hasSweepTab: true,
         
-        ttsSystemInstruction: SHARED_TTS_PROMPT,
+        ttsSystemInstruction: SHARED_TTS_PROMPT + "\n\nCRITICAL INSTRUCTION: When speaking Hungarian, use standard Hungarian pronunciation and orthography (e.g., 'c' = /ts/, 's' = /ʃ/, 'sz' = /s/).",
         promptSystemInstruction: `You are an expert Hungarian language curriculum designer. Generate a highly structured lesson.
         
 CRITICAL RULES:
