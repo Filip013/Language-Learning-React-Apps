@@ -2,17 +2,38 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { auth, db } from '../firebase';
 import { courseConfigs } from '../config/courseConfigs';
+import { LANGUAGES } from '../config/languages';
 import { ArrowLeft, Copy, Save, Database, AlertTriangle, CheckCircle2, FileEdit, Eye, PlusCircle } from 'lucide-react';
 
-const COURSES = Object.keys(courseConfigs).map(key => ({
-    id: key,
-    label: courseConfigs[key].name,
-    config: courseConfigs[key]
-}));
+const LINGOCRAFT_CODE_TO_COURSE_ID = {
+    'zh-TW': 'mandarin',
+    'el-GR': 'greek',
+    'la': 'latin',
+    'grc': 'ancient_greek'
+};
+
+const LANGUAGE_ORDER = LANGUAGES.map((lang) => (
+    LINGOCRAFT_CODE_TO_COURSE_ID[lang.code] || lang.name.toLowerCase().replace(/\s+/g, '_')
+));
+
+const COURSES = Object.keys(courseConfigs)
+    .map(key => ({
+        id: key,
+        label: courseConfigs[key].name,
+        config: courseConfigs[key]
+    }))
+    .sort((a, b) => {
+        const idxA = LANGUAGE_ORDER.indexOf(a.id);
+        const idxB = LANGUAGE_ORDER.indexOf(b.id);
+        if (idxA === -1 && idxB === -1) return 0;
+        if (idxA === -1) return 1;
+        if (idxB === -1) return -1;
+        return idxA - idxB;
+    });
 
 export default function BatchUpdater() {
     const [user, setUser] = useState(auth.currentUser);
-    const [selectedCourseId, setSelectedCourseId] = useState('mandarin');
+    const [selectedCourseId, setSelectedCourseId] = useState(COURSES[0]?.id || 'hungarian');
     
     const [originalData, setOriginalData] = useState(null);
     const [allWords, setAllWords] = useState([]);
