@@ -401,7 +401,7 @@ TASKS:
 3. 'drills': EXACTLY 5 objects (one per target vocabulary word). Each MUST have EXACTLY 5 example sentences in NO/EN. Review and grammar items are practiced inside these sentences (see rule 3), not as separate drill entries.
 4. 'quiz': EXACTLY 15 questions testing the reading, the target words, the review/grammar items, and past context. Use '_____' (5 underscores) for the blank.
 5. 'sweep': Create EXACTLY 15 diagnostic sweep sentences targeting older vocabulary from the KNOWN VOCABULARY that have NOT appeared in the recent context (past 5-10 lessons). Each item must test a specific older word and include the target word ('word'), the sentence in Norwegian ('norwegian'), and its English translation ('english').
-6. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Provide clean base lemmas without articles or infinitive markers (e.g., 'matvare', 'dør', 'uke', 'sove', 'gå', 'kjøpe'). Use 'nf' as the 'pos' tag for feminine nouns, and standard abbreviations for other parts of speech (e.g., 'n', 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
+6. 'newLemmas': Extract all new base words from the reading that are NOT in the KNOWN VOCABULARY. Do not re-extract existing vocabulary. Provide clean base lemmas without articles or infinitive markers (e.g., 'matvare', 'dør', 'uke', 'sove', 'gå', 'kjøpe'). For nouns, ALWAYS tag grammatical gender in 'pos': use 'n' for neuter nouns (et), 'nf' for any noun that can be feminine in Bokmål (ei) even if it is usually treated as masculine, and 'nm' for nouns that can only be masculine (en). Use standard abbreviations for other parts of speech (e.g., 'v', 'adj', 'adv', 'pron', 'prep', 'conj').`,
 
         promptOutputFormat: {
           title: "Lesson Title",
@@ -435,7 +435,7 @@ TASKS:
             }
           ],
           newLemmas: [
-            { norwegian: "...", english: "...", pos: "n" }
+            { norwegian: "...", english: "...", pos: "nm/nf/n" }
           ]
         }
     },
