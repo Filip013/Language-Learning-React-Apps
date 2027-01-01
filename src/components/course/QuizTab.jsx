@@ -8,6 +8,37 @@ import { useSwipeable } from 'react-swipeable';
 import PlayButton from '../common/PlayButton';
 import NoteButton from '../common/NoteButton';
 
+function getBlankPattern(sentence) {
+  if (!sentence) return null;
+  if (/_(?:[ \t]*_)+/.test(sentence)) return /(_(?:[ \t]*_)+)/g;
+  if (/\.{3,}/.test(sentence)) return /(\.{3,})/g;
+  return null;
+}
+
+function splitAnswerForBlanks(answer, blankCount) {
+  const raw = String(answer || '').trim();
+  if (blankCount <= 1) return [raw];
+
+  const delimited = raw.split(/\s*(?:\.{3,}|…|\/|\s-\s)\s*/).filter(Boolean);
+  if (delimited.length === blankCount) return delimited;
+
+  const words = raw.split(/\s+/).filter(Boolean);
+  if (words.length === blankCount) return words;
+
+  return [raw, ...Array(blankCount - 1).fill('')];
+}
+
+function fillBlanksText(sentence, answer) {
+  if (!sentence) return '';
+  const regex = getBlankPattern(sentence);
+  if (!regex) return sentence;
+  const matches = sentence.match(regex) || [];
+  if (matches.length === 0) return sentence;
+  const parts = splitAnswerForBlanks(answer, matches.length);
+  let idx = 0;
+  return sentence.replace(regex, () => parts[idx++] ?? '');
+}
+
 function shuffleArray(array) {
   const arr = [...array];
   for (let i = arr.length - 1; i > 0; i--) {
@@ -89,7 +120,7 @@ export default function QuizTab({ isActive, isDarkMode, activeEpisode, progressS
       ? question.transliteration
       : question.sentence;
 
-    const fullText = sentenceToUse.replace(/(_{2,}|\.{3,}|(?:_\s*){2,})/, question.answer);
+    const fullText = fillBlanksText(sentenceToUse, question.answer);
     handleSpeak(fullText, () => setPlayingId(null), () => setPlayingId(null));
   }, [playingId, stopSpeak, handleSpeak, config.ttsUseTransliteration]);
 
@@ -263,19 +294,22 @@ export default function QuizTab({ isActive, isDarkMode, activeEpisode, progressS
               <div className="space-y-4 shrink-0 mb-4">
                 <p className={`${config.scriptStyles?.bodyText || 'text-lg md:text-xl font-normal leading-relaxed'} ${config.fontClass || 'font-sans'} ${isDarkMode ? 'text-stone-100' : 'text-stone-900'}`}>
                   {(() => {
-                    const match = q.sentence?.match(/(_{2,}|\.{3,}|(?:_\s*){2,})/);
-                    if (!match) return q.sentence;
-                    const before = q.sentence.substring(0, match.index);
-                    const after = q.sentence.substring(match.index + match[0].length);
-                    return (
-                      <>{before}
-                        {userChoice ? (
-                          <span className={`inline-block align-middle px-3 py-1 mx-1 min-w-[3.5em] text-center rounded-lg border-2 transition-all ${isDarkMode ? 'text-amber-400 border-amber-500/50 bg-amber-500/10' : 'text-amber-700 border-amber-400 bg-amber-50'}`}>{userChoice}</span>
-                        ) : (
-                          <span className={`inline-block align-middle px-3 py-1 mx-1 min-w-[3.5em] text-center rounded-lg border-2 border-dashed transition-colors ${isDarkMode ? 'border-amber-700/50 bg-amber-950/40 text-transparent' : 'border-amber-300/80 bg-amber-50/60 text-transparent'}`}>&nbsp;</span>
-                        )}
-                        {after}</>
-                    );
+                    const regex = getBlankPattern(q.sentence);
+                    if (!regex) return q.sentence;
+                    const segments = q.sentence.split(regex);
+                    const blankCount = Math.floor(segments.length / 2);
+                    const answerParts = userChoice ? splitAnswerForBlanks(userChoice, blankCount) : [];
+                    let blankIdx = 0;
+
+                    return segments.map((seg, segIdx) => {
+                      if (segIdx % 2 === 0) return <React.Fragment key={segIdx}>{seg}</React.Fragment>;
+                      const partText = answerParts[blankIdx++];
+                      return partText ? (
+                        <span key={segIdx} className={`inline-block align-middle px-3 py-1 mx-1 min-w-[3.5em] text-center rounded-lg border-2 transition-all ${isDarkMode ? 'text-amber-400 border-amber-500/50 bg-amber-500/10' : 'text-amber-700 border-amber-400 bg-amber-50'}`}>{partText}</span>
+                      ) : (
+                        <span key={segIdx} className={`inline-block align-middle px-3 py-1 mx-1 min-w-[3.5em] text-center rounded-lg border-2 border-dashed transition-colors ${isDarkMode ? 'border-amber-700/50 bg-amber-950/40 text-transparent' : 'border-amber-300/80 bg-amber-50/60 text-transparent'}`}>&nbsp;</span>
+                      );
+                    });
                   })()}
                 </p>
                 <div className={`transition-all ${!isRevealed ? 'duration-0 blur-md opacity-40 select-none pointer-events-none' : 'duration-700 blur-0 opacity-100'}`}>
