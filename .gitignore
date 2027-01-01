@@ -46,3 +46,6 @@ keystore/
 *.p12
 keystore.properties
 signing-key-info.txt
+
+# Local helper scripts
+scripts/adb_install.js
