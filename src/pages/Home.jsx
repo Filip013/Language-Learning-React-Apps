@@ -320,23 +320,23 @@ export default function Home() {
     }
 
     const CourseCard = ({ course }) => (
-        <a href={course.url} onClick={e => handleCourseClick(e, course)} className={`group flex items-center justify-between bg-white dark:bg-zinc-900 p-3 sm:p-4 rounded-xl sm:rounded-2xl shadow-sm hover:shadow-md transition-all border border-stone-200 dark:border-zinc-800 ${course.color} active:scale-[0.98]`}>
-            <div className="flex items-center gap-3 sm:gap-4">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-lg sm:rounded-xl bg-stone-50 dark:bg-zinc-950 border border-stone-100 dark:border-zinc-800 text-lg shadow-inner">
+        <a href={course.url} onClick={e => handleCourseClick(e, course)} className={`group flex items-center justify-between bg-white dark:bg-zinc-900 px-3 py-[9px] sm:p-4 rounded-xl sm:rounded-2xl shadow-sm hover:shadow-md transition-all border border-stone-200 dark:border-zinc-800 ${course.color} active:scale-[0.98]`}>
+            <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 flex items-center justify-center rounded-[9px] sm:rounded-xl bg-stone-50 dark:bg-zinc-950 border border-stone-100 dark:border-zinc-800 text-base sm:text-[19px] shadow-inner">
                     {course.flag}
                 </div>
-                <h2 className="text-base sm:text-lg font-bold text-stone-800 dark:text-zinc-100">{course.name}</h2>
+                <h2 className="text-[14.5px] sm:text-[16.5px] font-bold text-stone-800 dark:text-zinc-100 truncate">{course.name}</h2>
             </div>
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-1.5 sm:ml-2">
                 {course.id === rotationState.focusId && (
                     <span
                         title="Focus lesson progress"
-                        className="bg-amber-100 dark:bg-amber-900/40 border border-amber-200 dark:border-amber-800/60 text-[10px] font-black tracking-wider text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded-md tabular-nums whitespace-nowrap"
+                        className="bg-amber-100 dark:bg-amber-900/40 border border-amber-200 dark:border-amber-800/60 text-[9.5px] sm:text-[10px] font-black tracking-wider text-amber-700 dark:text-amber-400 px-1.5 sm:px-2 py-0.5 rounded-md tabular-nums whitespace-nowrap"
                     >
                         {Math.min(rotationState.currentNetCount + 1, LESSONS_PER_ROTATION)}/{LESSONS_PER_ROTATION}
                     </span>
                 )}
-                <span className="text-stone-300 dark:text-zinc-600 font-bold group-hover:translate-x-1 group-hover:text-stone-500 dark:group-hover:text-zinc-400 transition-all">&rarr;</span>
+                <span className="text-[15px] sm:text-base text-stone-300 dark:text-zinc-600 font-bold group-hover:translate-x-1 group-hover:text-stone-500 dark:group-hover:text-zinc-400 transition-all">&rarr;</span>
             </div>
         </a>
     );
@@ -568,12 +568,12 @@ export default function Home() {
 
                 {/* Course Grid */}
                 <h3 className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-stone-400 dark:text-zinc-500 mb-3 sm:mb-4 ml-1 sm:ml-2">Pinned Courses</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-10">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 mb-6 sm:mb-10">
                     {pinnedCourses.map(c => <CourseCard key={c.id} course={c} />)}
                 </div>
                 
                 <h3 className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-stone-400 dark:text-zinc-500 mb-3 sm:mb-4 ml-1 sm:ml-2 mt-2 sm:mt-4">Other Languages</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pb-8 sm:pb-12">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 pb-8 sm:pb-12">
                     {otherCourses.map(c => <CourseCard key={c.id} course={c} />)}
                 </div>
             </main>

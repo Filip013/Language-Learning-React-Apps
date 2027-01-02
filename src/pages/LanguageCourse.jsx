@@ -79,15 +79,22 @@ export default function LanguageCourse({ config }) {
 
   // 1. Identify script text requirements dynamically
   const isLargeText = config.textSizeMode === 'large';
+  const isMandarin = config.id === 'mandarin';
   
   const scriptStyles = useMemo(() => ({
     isLargeText,
     mainHeader: isLargeText ? 'text-5xl md:text-6xl font-normal' : 'text-2xl md:text-3xl font-bold tracking-tight',
-    bodyText: isLargeText ? 'text-[28px] md:text-3xl font-normal leading-snug' : 'text-lg md:text-xl font-normal leading-relaxed',
-    vocabTerm: isLargeText ? 'text-[28px] md:text-3xl font-normal leading-snug' : 'text-lg md:text-xl font-semibold',
+    bodyText: isMandarin
+      ? 'text-[30px] md:text-[34px] font-normal leading-[1.45]'
+      : (isLargeText ? 'text-[28px] md:text-3xl font-normal leading-snug' : 'text-lg md:text-xl font-normal leading-relaxed'),
+    vocabTerm: isMandarin
+      ? 'text-[30px] md:text-[34px] font-normal leading-[1.45]'
+      : (isLargeText ? 'text-[28px] md:text-3xl font-normal leading-snug' : 'text-lg md:text-xl font-semibold'),
     interactive: isLargeText ? 'text-[28px] md:text-3xl font-normal' : 'text-base md:text-lg font-medium',
-    lexiconCard: isLargeText ? 'text-[28px] md:text-3xl font-normal' : 'text-base md:text-lg font-semibold'
-  }), [isLargeText]);
+    lexiconCard: isMandarin
+      ? 'text-[29px] md:text-[31px] font-normal'
+      : (isLargeText ? 'text-[28px] md:text-3xl font-normal' : 'text-base md:text-lg font-semibold')
+  }), [isLargeText, isMandarin]);
 
   // 2. Wrap config and programmatically append dynamic styles
   const activeConfig = useMemo(() => ({ ...config, scriptStyles }), [config, scriptStyles]);
