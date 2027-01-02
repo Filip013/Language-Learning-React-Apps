@@ -1,10 +1,10 @@
 // src/components/common/AiTranslatePopup.jsx
 import React, { useState, useEffect } from 'react';
-import { Sparkles, XCircle, Loader2 } from 'lucide-react';
+import { Sparkles, Globe, XCircle, Loader2 } from 'lucide-react';
 import PlayButton from './PlayButton';
 import { fetchGeminiContent } from '../../config/languages';
 
-export default function AiTranslatePopup({ isDarkMode, config = {}, handleSpeak }) {
+export default function AiTranslatePopup({ isDarkMode, config = {}, handleSpeak, onLingoCraft }) {
   const [selectionState, setSelectionState] = useState({ text: '', x: 0, y: 0, showIcon: false, showPanel: false });
   const [aiTranslation, setAiTranslation] = useState({ translation: '', transliteration: '', grammar: '', isLoading: false, error: '' });
 
@@ -119,26 +119,75 @@ export default function AiTranslatePopup({ isDarkMode, config = {}, handleSpeak 
 
   return (
     <>
-      {/* 1. Floating Icon Action Button */}
+      {/* 1. Floating Action Control (split-pill when onLingoCraft is provided) */}
       {selectionState.showIcon && !selectionState.showPanel && (
-        <button
-          id="ai-translate-btn"
-          style={{ 
-            position: 'fixed', 
-            top: Math.min(window.innerHeight - 44, selectionState.y + 14) + 'px', 
-            left: Math.max(30, Math.min(window.innerWidth - 30, selectionState.x)) + 'px', 
-            transform: 'translate(-50%, 0)', 
-            zIndex: 9999 
-          }}
-          onMouseDown={(e) => e.preventDefault()} // Prevents clearing text selection on click!
-          onTouchStart={(e) => e.preventDefault()} // Prevents clearing text selection on mobile tap!
-          onClick={handleAITranslate}
-          className={`p-2 rounded-full shadow-xl border flex items-center justify-center cursor-pointer animate-in zoom-in duration-200 ${
-            isDarkMode ? 'bg-amber-600 border-amber-500 text-stone-900' : 'bg-amber-500 border-amber-400 text-white'
-          }`}
-        >
-          <Sparkles size={18} />
-        </button>
+        onLingoCraft ? (
+          <div
+            id="ai-translate-btn"
+            style={{
+              position: 'fixed',
+              top: Math.min(window.innerHeight - 44, selectionState.y + 14) + 'px',
+              left: Math.max(48, Math.min(window.innerWidth - 48, selectionState.x)) + 'px',
+              transform: 'translate(-50%, 0)',
+              zIndex: 9999
+            }}
+            onMouseDown={(e) => e.preventDefault()}
+            onTouchStart={(e) => e.preventDefault()}
+            className={`flex items-center rounded-full shadow-xl border overflow-hidden animate-in zoom-in duration-200 ${
+              isDarkMode ? 'bg-stone-900 border-stone-700' : 'bg-white border-stone-200'
+            }`}
+          >
+            <button
+              onClick={handleAITranslate}
+              title="AI Translate"
+              aria-label="AI Translate"
+              className={`pl-3 pr-2.5 py-2 flex items-center justify-center cursor-pointer transition-colors ${
+                isDarkMode
+                  ? 'text-amber-400 hover:bg-stone-800'
+                  : 'text-amber-600 hover:bg-amber-50'
+              }`}
+            >
+              <Sparkles size={17} />
+            </button>
+            <span className={`w-px h-4 ${isDarkMode ? 'bg-stone-700' : 'bg-stone-200'}`} />
+            <button
+              onClick={() => {
+                const selected = selectionState.text.trim();
+                setSelectionState(prev => ({ ...prev, showIcon: false, showPanel: false }));
+                window.getSelection()?.removeAllRanges();
+                if (selected) onLingoCraft(selected);
+              }}
+              title="Open in LingoCraft"
+              aria-label="Open in LingoCraft"
+              className={`pl-2.5 pr-3 py-2 flex items-center justify-center cursor-pointer transition-colors ${
+                isDarkMode
+                  ? 'text-blue-400 hover:bg-stone-800'
+                  : 'text-blue-600 hover:bg-blue-50'
+              }`}
+            >
+              <Globe size={17} />
+            </button>
+          </div>
+        ) : (
+          <button
+            id="ai-translate-btn"
+            style={{
+              position: 'fixed',
+              top: Math.min(window.innerHeight - 44, selectionState.y + 14) + 'px',
+              left: Math.max(30, Math.min(window.innerWidth - 30, selectionState.x)) + 'px',
+              transform: 'translate(-50%, 0)',
+              zIndex: 9999
+            }}
+            onMouseDown={(e) => e.preventDefault()} // Prevents clearing text selection on click!
+            onTouchStart={(e) => e.preventDefault()} // Prevents clearing text selection on mobile tap!
+            onClick={handleAITranslate}
+            className={`p-2 rounded-full shadow-xl border flex items-center justify-center cursor-pointer animate-in zoom-in duration-200 ${
+              isDarkMode ? 'bg-amber-600 border-amber-500 text-stone-900' : 'bg-amber-500 border-amber-400 text-white'
+            }`}
+          >
+            <Sparkles size={18} />
+          </button>
+        )
       )}
 
       {/* 2. Google-Translate-Style Panel */}

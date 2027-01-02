@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { 
   MessageSquare, Volume2, BookOpen, BookMarked, 
   CheckCircle2, PenTool, Activity, Search, 
@@ -98,6 +98,23 @@ export default function LanguageCourse({ config }) {
 
   // 2. Wrap config and programmatically append dynamic styles
   const activeConfig = useMemo(() => ({ ...config, scriptStyles }), [config, scriptStyles]);
+
+  const navigate = useNavigate();
+
+  const handleOpenInLingoCraft = useCallback((selectedText) => {
+    const trimmed = String(selectedText || '').trim();
+    if (!trimmed) return;
+    let langName;
+    if (activeConfig.id === 'mandarin') langName = 'Chinese (Traditional)';
+    else if (activeConfig.id === 'greek') langName = 'Greek';
+    else langName = (activeConfig.name || '').replace(/\s+Master$/i, '');
+    const params = new URLSearchParams({
+      word: trimmed,
+      lang: langName,
+      preserve: '1'
+    });
+    navigate(`/lingocraft?${params.toString()}`);
+  }, [activeConfig.id, activeConfig.name, navigate]);
 
   const handleOpenNote = useCallback((id, title, existingNote) => {
     setNoteModal({ isOpen: true, id, title, initialText: existingNote || '' });
@@ -873,7 +890,8 @@ export default function LanguageCourse({ config }) {
       <AiTranslatePopup 
         isDarkMode={isDarkMode} 
         config={activeConfig} 
-        handleSpeak={handleSpeak} 
+        handleSpeak={handleSpeak}
+        onLingoCraft={handleOpenInLingoCraft}
       />
 
     </div>
