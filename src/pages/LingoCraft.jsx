@@ -686,7 +686,7 @@ export default function LingoCraft() {
                     {showCardLayout && (
                         <>
                             {/* 1. TOP CARD (Rigid header metadata) */}
-                            <div className={`shrink-0 pt-2 pb-3 px-4 mb-1.5 sm:mb-2 rounded-2xl border shadow-sm relative overflow-hidden flex flex-col sm:flex-row justify-between items-start gap-3 ${isDarkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-stone-200'}`}>
+                            <div className={`shrink-0 pt-2 pb-3 px-4 mb-1.5 sm:mb-2 rounded-2xl border shadow-sm relative overflow-hidden flex flex-row justify-between items-start gap-2.5 sm:gap-3 ${isDarkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-stone-200'}`}>
                                 <div className="absolute -top-12 -right-12 w-32 h-32 bg-blue-500/5 rounded-full blur-3xl pointer-events-none"></div>
                                 <div className="flex-1 min-w-0">
                                     <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -713,14 +713,13 @@ export default function LingoCraft() {
                                         {result.definitionEnglish || (isStreaming ? 'Loading definition...' : '')}
                                     </p>
                                 </div>
-                                <div className="flex gap-4 shrink-0 text-right w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-2 sm:pt-0 border-inherit">
-                                    <div className="flex items-center sm:items-end flex-row sm:flex-col gap-2 sm:gap-0.5 w-full sm:w-auto justify-between sm:justify-center">
+                                <div className="flex gap-4 shrink-0 text-right pt-1.5 sm:pt-0">
+                                    <div className="flex items-end flex-col gap-0.5 justify-center">
                                         <div className={`text-[10px] font-bold uppercase tracking-wider hidden sm:block ${isDarkMode ? 'text-zinc-500' : 'text-stone-400'}`}>Target</div>
-                                        <div className="text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                                        <div className="text-sm font-bold hidden sm:flex items-center gap-1.5">
                                             <span>{getLangObj(result?.targetLanguage).flag}</span> {getLangObj(result?.targetLanguage).name}
                                         </div>
                                         <div className="text-xs sm:text-sm font-bold text-blue-500 flex items-center gap-1.5">
-                                            <span className={`w-1 h-1 rounded-full bg-current opacity-50 sm:hidden`}></span>
                                             {getLevelLabel(result.level)}
                                         </div>
                                     </div>
